@@ -16,14 +16,20 @@ namespace ImmunologyTD.Units
     ///    (<see cref="FromProfile"/>), so each tower owns its own numbers.
     ///  - An emitted unit is handed its tower's CURRENT instance at emission
     ///    time and keeps that reference for life. Because this is a
-    ///    reference type, a mid-life upgrade to a tower WOULD be seen by
-    ///    its already-fielded children -- see CopyFrom/the emission path in
-    ///    BoneMarrowManager, which hands out a per-unit snapshot instead, so
-    ///    "a tower upgraded mid-round improves its future children, not the
-    ///    ones already in the field" (SPRINT_PLAN.md item 5, flagged there
-    ///    as a judgment call in case the Director wants it retroactive --
-    ///    making it retroactive is a one-line change: hand out
-    ///    slot.Tuning directly instead of a snapshot).
+    ///    reference type, a mid-life upgrade to a tower IS seen by its
+    ///    already-fielded children -- and that is the shipped behaviour:
+    ///    `BoneMarrowManager.Emit` hands out `slot.Tuning`, the tower's LIVE
+    ///    instance, because "spending ATP should make an immediate
+    ///    difference" (Director, 2026-08-21; GAME_DESIGN.md §6d).
+    ///
+    ///    **Sprint 39: this paragraph used to say the opposite.** It claimed
+    ///    the emission path "hands out a per-unit snapshot instead, so a
+    ///    tower upgraded mid-round improves its future children, not the
+    ///    ones already in the field", describing the design the Director
+    ///    overruled. The snapshot method it pointed at, `CopyFrom`, had zero
+    ///    callers and has been deleted with it. Anyone who trusted the
+    ///    header got the upgrade semantics exactly backwards, which is worse
+    ///    than no comment -- so if you change the emission path, change this.
     /// </summary>
     public class UnitLifecycleTuning
     {
@@ -145,27 +151,6 @@ namespace ImmunologyTD.Units
             BarrierRepairIntervalSeconds = profile.BarrierRepairIntervalSeconds;
             IfnGammaAuraChancePerTick = profile.IfnGammaAuraChancePerTick;
             IfnGammaAuraCoarseRadius = profile.IfnGammaAuraCoarseRadius;
-        }
-
-        /// <summary>Value copy, used to snapshot a tower's current numbers
-        /// onto a unit at emission time (see class comment).</summary>
-        public void CopyFrom(UnitLifecycleTuning other)
-        {
-            MaxActiveChildren = other.MaxActiveChildren;
-            KillLimit = other.KillLimit;
-            DegranulatesOnDepletion = other.DegranulatesOnDepletion;
-            DegranulationBurstMultiplier = other.DegranulationBurstMultiplier;
-            ContactRadiusFineTiles = other.ContactRadiusFineTiles;
-            EfferocytosisDebrisPerTick = other.EfferocytosisDebrisPerTick;
-            StressSenseChancePerTick = other.StressSenseChancePerTick;
-            FineTilesPerTick = other.FineTilesPerTick;
-            ApoptoticKill = other.ApoptoticKill;
-            AntibodySecretionIntervalSeconds = other.AntibodySecretionIntervalSeconds;
-            AntibodyLifespanBonusSeconds = other.AntibodyLifespanBonusSeconds;
-            BarrierPatrolRadiusCells = other.BarrierPatrolRadiusCells;
-            BarrierRepairIntervalSeconds = other.BarrierRepairIntervalSeconds;
-            IfnGammaAuraChancePerTick = other.IfnGammaAuraChancePerTick;
-            IfnGammaAuraCoarseRadius = other.IfnGammaAuraCoarseRadius;
         }
     }
 }

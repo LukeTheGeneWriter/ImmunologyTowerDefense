@@ -42,7 +42,13 @@ namespace ImmunologyTD.Pooling
                 actionOnGet: obj => obj.SetActive(true),
                 actionOnRelease: obj => obj.SetActive(false),
                 actionOnDestroy: Destroy,
-                collectionCheck: false,
+                // Sprint 39: was false, which makes a double Release insert
+                // the same instance twice and hand one GameObject to two
+                // owners. Nothing double-releases today, so this costs an
+                // O(n) scan on Release at pool sizes of <=512 -- effectively
+                // free -- and converts a silent corruption into a stack trace
+                // the moment a second release site ever appears.
+                collectionCheck: true,
                 defaultCapacity: defaultCapacity,
                 maxSize: maxSize);
         }

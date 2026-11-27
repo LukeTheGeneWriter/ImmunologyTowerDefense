@@ -1,11 +1,17 @@
 namespace ImmunologyTD.Economy
 {
     /// <summary>
-    /// The purchasable items in the buy-phase shop (Sprint 11). These are
-    /// **placeholders** — buying one spends ATP and raises its level in the
-    /// <see cref="ShopLedger"/> and does nothing else. The intended
-    /// mechanics are recorded in <c>GAME_DESIGN.md</c> (§5b/§6b and the
-    /// host-cell-upgrades subsection) for the sprint that builds them.
+    /// The purchasable items in the buy-phase shop (Sprint 11).
+    ///
+    /// **Sprint 39: these are no longer placeholders.** This comment spent
+    /// five sprints saying that buying one "does nothing else", which was
+    /// false for seven of the eight rows and sent an audit looking in the
+    /// wrong place. <c>UiController.Update</c> re-pushes every level into
+    /// <c>HostDefence</c> / <c>GutWall</c> / <c>GutWallFeatures</c> /
+    /// <c>Chemotaxis</c> each frame -- that one bridge is where every shop
+    /// effect in the game comes from. The exception is "Harden vs viral
+    /// entry", whose multiplier is read by the intracellular-BACTERIUM
+    /// entry roll and by neither virus-entry path; see BACKLOG.md.
     /// </summary>
     public enum ShopItem
     {
@@ -56,9 +62,9 @@ namespace ImmunologyTD.Economy
     /// <summary>
     /// Every number the shop runs on, in one place — mutable statics with
     /// <see cref="ResetToDefaults"/>, the same pattern as
-    /// <c>EconomyTuning</c> / <c>InvasionTuning</c>. **All placeholder**
-    /// (Sprint 11 is a framework pass: the shop exists, the purchases do
-    /// nothing yet).
+    /// <c>EconomyTuning</c> / <c>InvasionTuning</c>. Sprint 39: the
+    /// "**All placeholder**" note that used to sit here was stale by five
+    /// sprints -- these numbers drive live mechanics.
     /// </summary>
     public static class ShopTuning
     {

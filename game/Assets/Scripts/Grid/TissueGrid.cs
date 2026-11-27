@@ -581,10 +581,29 @@ namespace ImmunologyTD.Grid
             return true;
         }
 
-        public void ReleaseOccupant(CoarseCoord c)
+        /// <summary>Releases the occupant claim at a position.
+        ///
+        /// **Sprint 39: pass <paramref name="expected"/>.** Without it this
+        /// clears whoever is standing there, not whoever asked -- and a
+        /// pathogen can legitimately find itself standing on a cell it does
+        /// not own. `BurstBrood` and `BurnOut` re-claim their cell after
+        /// killing its host, and that claim fails when another extracellular
+        /// organism is already there (which this layer deliberately allows,
+        /// see <see cref="IsOccupantFree"/>). The agent is then on no layer,
+        /// and its next step released the OTHER organism's claim and took
+        /// the slot -- making the victim the next ownerless agent, so the
+        /// fault walked around the board. An unowned pathogen is also off
+        /// the attackable layer, so immune cells pass straight through it.
+        /// `OccupantCount` drifted below the true count on top of that.
+        ///
+        /// Identity-checked release turns that into a no-op. Callers that
+        /// genuinely mean "clear this cell whatever is in it" pass null.</summary>
+        public void ReleaseOccupant(CoarseCoord c, PathogenAgent expected = null)
         {
             if (!board.InCoarseBounds(c)) return;
-            if (occupant[c.Column, c.Row] == null) return;
+            var here = occupant[c.Column, c.Row];
+            if (here == null) return;
+            if (expected != null && here != expected) return;
             occupant[c.Column, c.Row] = null;
             occupantStartTime[c.Column, c.Row] = -1f;
             OccupantCount--;

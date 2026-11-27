@@ -100,7 +100,7 @@ namespace ImmunologyTD.UI
             new Row("Rapid chemokinesis",
                     "The cell covers ground faster on its way to a signal.",
                     "Chemoattractants polarise the cell: actin pushes at the front while myosin II squeezes from the rear.",
-                    "UnitLifecycleTuning.FineTilesPerTick 3 → +1/lvl", 45, 2),
+                    "UnitLifecycleTuning.FineTilesPerTick 5 → +1/lvl", 45, 2),
         };
 
         private static readonly Row[] DendriticCell =
@@ -162,7 +162,7 @@ namespace ImmunologyTD.UI
             // second level would take r to 4, where 100% of tags teach
             // more than one species and specificity collapses entirely.
             new Row("Functional avidity maturation",
-                    "A near-miss barcode still teaches — and one meeting can inform two species at once.",
+                    "A near-miss barcode still teaches — and one cell's barcode can now serve two species.",
                     "The receptor itself never changes. The cell gathers its receptors and tunes its signalling so that less antigen is enough to trigger it.",
                     "AdaptiveUnitTuning.MatchDistanceBonus: MatchMaxHammingDistance 2 → 3", 45, 1),
             // Sprint 29: was "Rapid recirculation", advertised as a pure
@@ -173,7 +173,7 @@ namespace ImmunologyTD.UI
             new Row("Lymph-node egress (S1P)",
                     "Cells cycle out sooner, refreshing the repertoire — but each one has less time to find its match.",
                     "S1P is plentiful in lymph and scarce inside the node. A T cell that puts its receptor S1PR1 back on its surface follows the gradient out.",
-                    "AdaptiveUnitTuning.LymphocyteLifespanReduction: LymphocyteLifespanSeconds 20 → −4/lvl, floor 6", 30, 3),
+                    "AdaptiveUnitTuning.LymphocyteLifespanReduction: LymphocyteLifespanSeconds 20 → −4/lvl", 30, 3),
             // Sprint 29, the Director's memory row.
             new Row("Memory T cells",
                     "The better you already know a pathogen, the more readily a meeting recognises it again.",
@@ -252,9 +252,9 @@ namespace ImmunologyTD.UI
             // epithelium and lamina propria, so the second level is exactly
             // where the game should start charging for it.
             new Row("IL-15 trans-presentation",
-                    "Holds more γδ cells in the epithelium. Past the first level the wall itself starts to suffer.",
+                    "Holds more γδ cells in the epithelium.",
                     "Enterocytes hold IL-15 on their surface to keep these cells alive. Too much of it, as in coeliac disease, licenses them to kill the wall.",
-                    "UnitLifecycleTuning.MaxActiveChildren 3 → +1/lvl (level 2 damages the barrier)", 45, 2),
+                    "UnitLifecycleTuning.MaxActiveChildren 3 → +1/lvl", 45, 2),
         };
 
         private static readonly Row[] PlasmaCell =
@@ -271,7 +271,7 @@ namespace ImmunologyTD.UI
             new Row("Polymeric IgA assembly",
                     "Antibody is assembled and exported faster.",
                     "The J chain joins IgA molecules tail to tail. Only J-chain-linked IgA fits the transporter that carries antibody across the gut wall; a lone IgA cannot.",
-                    "UnitLifecycleTuning.AntibodySecretionIntervalSeconds 1.1 → −0.25/lvl, floor 0.35", 45, 2),
+                    "UnitLifecycleTuning.AntibodySecretionIntervalSeconds 1.1 → −0.25/lvl", 45, 2),
             // Secretory component is the piece of pIgR that stays bound to
             // IgA after transport and protects it from proteolysis in the
             // gut -- the defining feature of the antibody out there.
@@ -364,7 +364,7 @@ namespace ImmunologyTD.UI
                 case UnitKind.Macrophage: return "ruffled scavenger · clears debris";
                 case UnitKind.Neutrophil: return "fast · high collateral";
                 case UnitKind.DendriticCell: return "antigen shuttle to the node";
-                case UnitKind.CytotoxicT: return "precise kill · the cell survives";
+                case UnitKind.CytotoxicT: return "precise kill · clean death, fast regrowth";
                 case UnitKind.NaturalKiller: return "IFN-γ · upgrades your macrophages";
                 case UnitKind.GammaDeltaT: return "patrols the wall · repairs it";
                 case UnitKind.PlasmaCell: return "antibody factory · coats pathogens";

@@ -1909,6 +1909,151 @@ needs a component's `Awake()`-built state should either call an explicit
 init method directly or use a lazy-init guard like `PrefabPool.EnsurePool()`
 now does, not assume `AddComponent` alone is enough.
 
+## Sprint 39 — a long correctness pass before the first full playthrough
+
+The Director asked for a long pass at correctness and mechanisms before
+playing all 40 rounds, and authorised agents. **Seven read-only audits**
+ran in parallel — upgrade wiring, dead values, pathogen promises, shop
+items, pooling and lifecycle, cell mechanics vs biology, and the round
+script. All findings were verified in the code by this session before any
+fix; the agents never edited the tree.
+
+**Two of them would have ended the playthrough.**
+
+### The round could stop ending, permanently
+
+`PathogenSpawner`'s force-drain at bolus exit is gated on the live-pathogen
+cap like every other emit path, and it runs **once** — `AdvanceFood` is
+never called again after `foodActive` goes false. If the board happened to
+be at the 150 cap on the instant the bolus left (a viral or intracellular
+focus replicating in tissue pins it there; `RequestSpawnNear` caps at 150
+where wall division caps at 140), the loop delivered nothing, `batchEmitted`
+stayed under `batchTarget` forever, and `BatchComplete` tests that **before**
+it reaches `if (foodRound) return foodExited`. The wave counter froze short
+of target, no buy phase ever came, and the run was over without ending.
+Fixed with `batchTarget = batchEmitted` after the drain: the bolus has left,
+so what it did not deliver is never arriving, and any other value is an
+accounting lie that deadlocks the round. **Two agents found this
+independently from different directions**, which is the strongest signal in
+the whole pass.
+
+### Round 40 was not terminal
+
+There was no win condition anywhere in the project — `RoundPhase` had only
+`Building / Active / Defeat`, and `RoundScript.ForRound` falls through to a
+procedural tail. Clearing the curriculum handed the player a buy phase for
+**round 41**, tagline "Spoiled leftovers, day 41", button "START ROUND 41".
+Now there is a terminal `Victory` phase and a HUD line. Deliberately the
+smallest possible ending; what it should actually say is a Director call.
+
+### A 50-ATP button that could not be pressed
+
+`BoneMarrowManager.UpgradeRowsPerTower` was a hard-coded **3** while the
+helper T cell has **four** catalog rows. Its doc comment claimed "the
+catalog asserts it matches" — **no such assert existed**, and the only
+harness touching row counts checked `n > 0`. So every helper-T slot
+allocated three counters, `UpgradeTower` rejected row 3 at the bounds check
+*before* charging, and the panel drew an enabled BUY button that did nothing
+forever. `MemoryRecallLevel`, `AdaptiveTuning.MemoryRecallBonus` and the
+entire recall branch in `LymphNode` were unreachable code in the shipped
+game. Every line of it was already written and correct; only the array size
+was wrong.
+
+> ⚠️ **This makes a designed-but-dead upgrade live for the first time.**
+> One constant reverts it if it distorts the curve.
+
+### Other fixes applied
+
+- **A pathogen could steal another's tissue slot, and the fault walked.**
+  `ReleaseOccupant` had no identity check, and a pathogen can legitimately
+  stand on a cell it does not own (`BurstBrood`/`BurnOut` re-claim after
+  killing a host, and that claim fails when another organism is already
+  there). Its next step released the *other* organism's claim and took the
+  slot, making the victim the next ownerless agent. An unowned pathogen is
+  off the attackable layer, so immune cells walk through it. Now
+  identity-checked, with `this` passed at all seven call sites.
+- **Rotavirus ignored its own tropism after arrival.** `WithinTropismAt`'s
+  doc says "no call site needs a species check" — i.e. every site is meant
+  to carry the guard — and `StepVirus` omitted it. So rotavirus respected
+  the villus tip on arrival and then spread to any depth, making the crypt
+  answer in its own profile ("the virus cannot reach the stem cells in the
+  pits below") **false in the shipped build**, and breaking the one thing
+  rotavirus is here to teach. Rotavirus is the only species with a non-zero
+  window, so nothing else changed.
+- **Lives drained with no on-screen event.** Two `ReachedBase++` sites, and
+  only one fired the breach flash; an intracellular focus crossing the basal
+  row cost a life silently, which reads as a broken counter.
+- **"the cell survives" was still live at the point of purchase.** The
+  cytotoxic T cell's tower-picker blurb asserted the exact claim the team
+  corrected on 2026-10-25 when it set `ApoptoticKill = true`.
+  `GAME_DESIGN.md:1051` says "not that the cell survives" in as many words.
+  It was the last live instance in the repo, and no harness could see it
+  because the blurbs were not exposed.
+- **A γδ row sold a drawback no code implements** ("the wall itself starts
+  to suffer"), steering players off a purchase that is pure upside.
+- **An avidity row claimed one meeting informs two species**; a resolved
+  pairing credits exactly one, singular, by construction.
+- **The neutrophil speed row stated a base of 3** against a shipped 5, since
+  Sprint 23.
+- Two unreachable floor clauses dropped; `hasSpread` deleted (7 writes, 0
+  reads, in the hottest per-agent object); `collectionCheck: true` on the
+  pool so a double release throws instead of silently handing one object to
+  two owners; `IsIntracellular` cleared at acquire rather than only at
+  release; DC cargo cleared on release.
+- **A header that stated the behaviour backwards.** `UnitLifecycleTuning`
+  claimed emission "hands out a per-unit snapshot, so a tower upgraded
+  mid-round improves its future children, not the ones already in the
+  field". `Emit` hands out the **live** instance — the Director overruled
+  that design in 2026-08-21 and upgrades *are* retroactive. The snapshot
+  method it pointed at had zero callers and went with it. Same for
+  `ShopTuning`/`ShopLedger`, which still called all eight shop rows
+  placeholders that "do nothing else" five sprints after seven of them
+  started driving real mechanics.
+- `AdaptiveTuning.LymphocyteFineTilesPerTick` **renamed** to
+  `DcNodeFineTilesPerTick`: it was declared under the helper-T heading,
+  named for the lymphocyte, and read only by the dendritic cell.
+
+### Three structural gaps, each of which had let a specific defect live
+
+`Sprint39Verification` (**88 checks**) exists because the harness had never
+been given the things that carry these claims:
+
+1. **No assert tied `UpgradeRowsPerTower` to the catalog.** Now asserted
+   per kind, with the failure naming the number to raise it to.
+2. **`UpgradeAudit` withheld `Row.FieldLabel`** — the string stating a
+   field, a base and a per-level step. No check had ever compared one to the
+   code it names, which is why a stale base survived sixteen sprints. Now
+   every label naming a `Type.Field` is reflected against the real type.
+3. **`UiTextAudit` did not probe card names** — the exact string class whose
+   breakage (`"γδ T cell (IEL)"` into a font with no Greek block) is why
+   that audit exists. It yielded the shop name and threw it away. Now it
+   probes shop names, tile labels, the 24 `FieldLabel` strings the debug
+   readout draws, and the 40 round taglines. No live glyph bug: everything
+   in use is covered since the Greek merge.
+
+**Suite: 30 methods, 1,273 checks, all green** (was 29 / 1,185). WebGL
+**Succeeded at 9,351,237 bytes, 0 errors**.
+
+**Not fixed, logged as `BACKLOG.md` rows 11–20**, because each is a balance
+change to the tuned curve or a design call. The two worth reading first:
+**"Harden vs viral entry" buffs intracellular bacteria, not viruses** (its
+multiplier has one read, and it is the wrong roll — this finally resolves
+row 1, which had stood as "no honest rewording exists"), and **the plasma
+cell is geometrically incapable of defending the wall** (sessile, spawned 12
+coarse cells away, antibody reaches 3.7). That second one is the single
+defect that most distorts what a student would take away: the game has the
+cell, the molecule, the wall and a luminal IgA mechanic, and no arrow joins
+them.
+
+**Method note.** The pass found far less wrong with the *biology* than with
+*claims nobody could check*. Of 74 pathogen promises, 61 were fully kept;
+20 of 25 upgrade rows and 7 of 8 shop rows were honest. What was broken was
+overwhelmingly a value aimed at the wrong consumer, or a sentence no test
+could reach — the variant no harness catches, because the value exists, is
+read, and is wrong only about *whom* it is read by.
+
+---
+
 ## Sprint 38 — the niche got a pass of its own, and the fresh sentence was wrong too
 
 The Director read the Sprint 37 report and asked for one row — the IgA

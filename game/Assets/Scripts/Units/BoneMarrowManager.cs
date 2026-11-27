@@ -188,10 +188,25 @@ namespace ImmunologyTD.Units
         /// <c>ProgenitorUpgradeCatalog</c> (names, effect text, prices, per-
         /// row caps); the model only needs to know how many counters to
         /// allocate, and keeping the number here is what stops the manager
-        /// from having to reach up into the UI to place a tower. Every
-        /// kind's roster is three rows deep -- the Director's call this
-        /// sprint (docs/SPRINT_PLAN.md); the catalog asserts it matches.</summary>
-        public const int UpgradeRowsPerTower = 3;
+        /// from having to reach up into the UI to place a tower.
+        ///
+        /// **Sprint 39: this was 3, and the claim that used to sit here --
+        /// "every kind's roster is three rows deep; the catalog asserts it
+        /// matches" -- was false in both halves.** The helper T cell has
+        /// FOUR rows (its "Memory T cells" row, added Sprint 36), and no
+        /// assert existed anywhere: the only harness touching row counts
+        /// checked `n > 0` (Sprint29Verification). So every helper-T slot
+        /// allocated three counters, <see cref="UpgradeTower"/> rejected
+        /// row 3 at the bounds check before charging, and the panel still
+        /// drew a 50-ATP BUY button that did nothing, forever -- taking
+        /// `MemoryRecallLevel`, `AdaptiveTuning.MemoryRecallBonus` and the
+        /// whole recall branch in LymphNode down with it.
+        ///
+        /// `Sprint39Verification` now asserts what the old comment only
+        /// claimed: this constant is >= every kind's catalog row count.
+        /// **Raise it when a kind gains a row** -- the harness will tell
+        /// you, which is the whole point of it.</summary>
+        public const int UpgradeRowsPerTower = 4;
 
         /// <summary>The selection rim's tint -- UiTheme.Accent. Duplicated
         /// as a literal rather than referenced because this is a *world*

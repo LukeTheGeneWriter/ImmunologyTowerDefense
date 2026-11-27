@@ -16,6 +16,24 @@ namespace ImmunologyTD.Rounds
 
         /// <summary>The life pool hit 0. Everything frozen.</summary>
         Defeat,
+
+        /// <summary>**Sprint 39: the curriculum has an end.** Every scripted
+        /// round is cleared, so the run is over and won. Frozen like
+        /// <see cref="Defeat"/>.
+        ///
+        /// Before this existed, clearing round 40 simply handed the player a
+        /// buy phase for round 41: the banner read "Round 41", the tagline
+        /// came from `RoundScript`'s procedural tail ("Spoiled leftovers,
+        /// day 41"), and the HUD offered START ROUND 41. There was no win
+        /// condition anywhere in the project. A 40-round teaching
+        /// curriculum that silently becomes an endless mode gives the
+        /// student no signal that they finished it.
+        ///
+        /// This is deliberately the SMALLEST possible ending -- a terminal
+        /// phase and one line of text. What the end of the curriculum should
+        /// actually say or show is a Director decision, logged in
+        /// BACKLOG.md.</summary>
+        Victory,
     }
 
     /// <summary>
@@ -173,6 +191,15 @@ namespace ImmunologyTD.Rounds
             // a future run-restart but is no longer called here.
             spawner?.EndBatch();
             RoundClock.Frozen = true; // freeze the field for the buy phase
+
+            // Sprint 39: stop at the end of the curriculum instead of walking
+            // off into RoundScript's procedural tail forever.
+            if (RoundNumber >= RoundScript.ScriptedRounds)
+            {
+                Phase = RoundPhase.Victory;
+                return;
+            }
+
             Phase = RoundPhase.Building;
         }
 

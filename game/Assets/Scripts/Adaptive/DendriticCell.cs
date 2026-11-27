@@ -244,7 +244,7 @@ namespace ImmunologyTD.Adaptive
             if (!HasCargo) { LeaveNode(); return; }
             if (Frozen) return;
 
-            for (int i = 0; i < AdaptiveTuning.LymphocyteFineTilesPerTick; i++)
+            for (int i = 0; i < AdaptiveTuning.DcNodeFineTilesPerTick; i++)
             {
                 NodePos = Chemotaxis.ChooseNextStep(
                     NodePos, node.NodeBoard, node.Coloc, true, candidateBuffer, weightBuffer);
@@ -384,6 +384,14 @@ namespace ImmunologyTD.Adaptive
 
         public void ResetForPool()
         {
+            // Sprint 39: the cargo outlived the cell. Neither this nor
+            // Initialize cleared Cargo/CargoClass, so a recycled DC carried a
+            // previous one's antigen; masked only because every reader gates
+            // on HasCargo. If any future path reads cargo without that gate,
+            // the lymph node credits knowledge to the WRONG SPECIES, which is
+            // this game's core teaching signal.
+            Cargo = 0;
+            CargoClass = default;
             tuning = null;
             tissueBoard = null;
             tissueGrid = null;

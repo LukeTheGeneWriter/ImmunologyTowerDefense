@@ -1,4 +1,4 @@
-# Session Handoff — 2026-11-27 (after Sprint 38)
+# Session Handoff — 2026-11-27 (after Sprint 39)
 
 A checkpoint written by the head session. **This is a living file:
 overwrite it at the next checkpoint rather than accumulating dated
@@ -14,9 +14,12 @@ win.
 tools/serve_webgl.py        # -> http://localhost:8000 (8001 if his uvicorn holds 8000)
 ```
 
-**Nothing built in Sprints 36-38 has been seen running by a human**, and
+**Nothing built in Sprints 36-39 has been seen running by a human**, and
 the harness explicitly cannot help: batchmode runs no layout pass, so
-nothing in 1,185 checks can tell legible from illegible.
+nothing in 1,273 checks can tell legible from illegible. Sprint 39 did a
+seven-agent correctness pass specifically to clear the way for that
+session: two defects that would have ended a 40-round run are fixed, and
+one dead upgrade is live for the first time (see `ENGINE_STATUS.md`).
 
 **What to ask him:**
 
@@ -147,6 +150,25 @@ Full detail in `BACKLOG.md` → "Open after Sprint 36".
    Kept at zero for harnesses; delete it with the next pass.
 
 ## Traps worth carrying forward
+
+- **A claim the harness cannot reach is a claim nobody is checking.** Every
+  one of Sprint 39's worst findings sat behind a missing accessor: the
+  catalog row count had no assert (and a comment falsely claiming one), the
+  `FieldLabel` strings were withheld from `UpgradeAudit`, and the tower
+  picker blurbs were not exposed at all -- which is how "the cell survives"
+  stayed live at the point of purchase for a month after being retired.
+  **When you add a player-facing string or a claim about the code, expose it
+  to the harness in the same commit.**
+- **The bug class has evolved.** "A value produced and never consumed" is now
+  mostly harmless residue. The dangerous variant is **a value aimed at the
+  wrong consumer** -- it exists, it is read, and it is wrong only about
+  *whom* reads it. `ViralEntryMultiplier` buffs bacteria instead of viruses;
+  `LymphocyteFineTilesPerTick` drove the dendritic cell. No existing harness
+  shape catches this.
+- **Two comments stated their own behaviour backwards**, and both would have
+  misled the next reader into a real mistake. If you change an emission path
+  or a shop wiring, change the header in the same edit -- a confidently
+  wrong comment is worse than none.
 
 - **A bulk fact-check does not check its own corrections.** Sprint 38
   took one row that Sprint 37 had just fixed and found **two more errors

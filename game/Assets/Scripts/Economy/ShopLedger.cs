@@ -5,10 +5,14 @@ namespace ImmunologyTD.Economy
     /// <summary>
     /// What the player has bought in the buy-phase shop, per run (Sprint 11).
     ///
-    /// **Placeholder framework.** <see cref="TryBuy"/> spends ATP and raises
-    /// the item's level; that is the entire effect. Nothing reads
-    /// <see cref="LevelOf"/> to change the simulation yet — the mechanics
-    /// sprint wires those. Plain reference type, constructed by
+    /// <see cref="TryBuy"/> spends ATP and raises the item's level; that is
+    /// the entire effect **of this class** -- but Sprint 39 corrected the
+    /// note that used to follow, which claimed nothing read
+    /// <see cref="LevelOf"/> to change the simulation. Seven of the eight
+    /// rows drive real mechanics; <c>UiController.Update</c> is the bridge.
+    /// Worth knowing when reading this file: there are no events and no side
+    /// effects here, so every shop effect is a per-frame re-push elsewhere.
+    /// Plain reference type, constructed by
     /// <c>GameBootstrap</c> and passed by reference, same shape as
     /// <c>AtpWallet</c> / <c>KnowledgeLedger</c>.
     /// </summary>

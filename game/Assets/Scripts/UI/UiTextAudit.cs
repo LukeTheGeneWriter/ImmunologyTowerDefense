@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ImmunologyTD.Pathogens;
 using ImmunologyTD.Units;
 using ImmunologyTD.Adaptive;
+using ImmunologyTD.Rounds;
 
 namespace ImmunologyTD.UI
 {
@@ -59,6 +60,9 @@ namespace ImmunologyTD.UI
                     Probe($"upgrade name({k})", row.Name);
                     Probe($"upgrade effect({k})", row.Effect);
                     Probe($"upgrade mechanism({k})", row.Mechanism);
+                    // Sprint 39: the debug readout draws this one
+                    // (DebugReadoutView), so it is on screen and was unprobed.
+                    Probe($"upgrade field label({k})", row.FieldLabel);
                 }
             }
 
@@ -81,9 +85,24 @@ namespace ImmunologyTD.UI
 
             foreach (var (name, effect, why) in ShopView.TeachingText())
             {
+                // **Sprint 39: the NAME was never probed.** This audit exists
+                // because "γδ T cell (IEL)" shipped as a CARD NAME into a
+                // font with no Greek block -- and the one string class it did
+                // not check was card names. The name was yielded and thrown
+                // away right here. Tile labels too: those carry hand-placed
+                // hyphens and newlines ("Glyco-\ncalyx") that a copy edit
+                // will eventually disturb.
+                Probe($"shop name({name})", name);
                 Probe($"shop effect({name})", effect);
                 Probe($"shop mechanism({name})", why);
             }
+            foreach (var (name, shortLabel) in ShopView.TileLabels())
+                Probe($"shop tile label({name})", shortLabel);
+
+            // Sprint 39: the 40 round taglines are drawn in the HUD round bar
+            // and in the round banner, and were unprobed.
+            for (int n = 1; n <= RoundScript.ScriptedRounds; n++)
+                Probe($"round tagline({n})", RoundScript.ForRound(n).Tagline);
 
             foreach (var rung in KnowledgeLadder.Rungs) Probe("ladder rung", rung.ShortName);
 

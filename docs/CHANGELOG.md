@@ -1454,3 +1454,67 @@ lower the plasma cell ceiling, since the epithelium is what feeds them.
 
 Four of five DOIs written from memory into the code comment were wrong
 and were caught by resolving each against PubMed before commit.
+
+## Sprint 39 -- 2026-11-27 / Seven audits, and two of them would have ended the playthrough.
+
+The Director asked for a long pass at correctness and mechanisms before
+playing all 40 rounds, and authorised agents. Seven read-only audits ran
+in parallel; every finding was verified in the code by the head session
+before any fix, and the agents never edited the tree.
+
+**The two that would have ended the run:**
+
+- **A round could stop ending, permanently.** PathogenSpawner's drain at
+  bolus exit is gated on the live cap and runs once, then sets foodExited
+  unconditionally -- and BatchComplete tests batchEmitted BEFORE the food
+  branch. At the cap on the wrong instant, the round could never complete:
+  wave counter frozen, no buy phase, run over without ending. Found
+  independently by two agents from different directions.
+- **Round 40 was not terminal.** No win condition existed anywhere in the
+  project; clearing the curriculum offered round 41 with a procedural
+  tagline. Added a terminal Victory phase and a HUD line -- deliberately
+  the smallest possible ending.
+
+**A 50-ATP button that could not be pressed.** UpgradeRowsPerTower was a
+hard-coded 3 against the helper T cell's four catalog rows. Its comment
+claimed "the catalog asserts it matches"; no such assert existed. The
+whole memory-recall feature was unreachable code in the shipped game.
+NOTE: fixing it makes a designed-but-dead upgrade live for the first
+time, which will move the curve. One constant reverts it.
+
+Also fixed: a pathogen could steal another's tissue slot and the fault
+walked around the board (ReleaseOccupant had no identity check);
+rotavirus ignored its own villus-tip tropism after arrival, making the
+crypt answer in its own profile false in the build; lives drained with no
+on-screen event on one of two paths; the cytotoxic T cell's picker blurb
+still said "the cell survives", the claim the team corrected on
+2026-10-25 and the last live instance in the repo; a gamma-delta row sold
+a barrier-damage drawback no code implements; an avidity row claimed one
+meeting informs two species where the credit is singular by
+construction; the neutrophil speed row stated a base of 3 against a
+shipped 5. Plus dead-value cleanup and two header comments that stated
+their own behaviour backwards.
+
+Sprint39Verification, 88 checks, closing three structural gaps that had
+each let a specific defect live: no assert tied UpgradeRowsPerTower to
+the catalog; UpgradeAudit withheld the FieldLabel strings so no check had
+ever compared a row's claim to the code it names; and UiTextAudit did not
+probe card names -- the exact string class whose breakage is why that
+audit exists.
+
+Suite 30 methods, 1,273 checks, all green. WebGL Succeeded at 9,351,237
+bytes, 0 errors.
+
+Logged not built, as BACKLOG rows 11-20: "Harden vs viral entry" buffs
+intracellular bacteria rather than viruses (resolving row 1, which had
+stood as "no honest rewording exists"); the plasma cell is geometrically
+incapable of defending the wall; the gamma-delta cell patrols from any
+depth; clonal selection runs backwards; missing-self is absent so the NK
+cell is an unlicensed CTL at a third rate; the dendritic cell commutes;
+rotavirus's NSP1 claim is unbacked; cholera's copy and code disagree
+about antitoxin.
+
+The pass found far less wrong with the biology than with claims nobody
+could check: 61 of 74 pathogen promises kept, 20 of 25 upgrade rows and 7
+of 8 shop rows honest. What was broken was overwhelmingly a value aimed
+at the wrong consumer, or a sentence no test could reach.

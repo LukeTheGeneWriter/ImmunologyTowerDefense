@@ -172,7 +172,23 @@ namespace ImmunologyTD.Adaptive
         /// player with no current match is not permanently stuck.</summary>
         public static float LymphocyteLifespanSeconds = 20f;
 
-        public static int LymphocyteFineTilesPerTick = 2;
+        /// <summary>Fine tiles a DENDRITIC cell covers per tick inside the
+        /// node. **Sprint 39: renamed from `LymphocyteFineTilesPerTick`.**
+        /// It was declared under the helper-T heading and named for the
+        /// lymphocyte, and its only reader in the whole tree is
+        /// `DendriticCell.TickInNode` -- so turning the knob named for the
+        /// helper T cell silently changed dendritic cell speed instead.
+        ///
+        /// The helper T cell's own in-node walk (`Lymphocyte.NodeTick`)
+        /// takes exactly one hardcoded step per tick and reads no tuning
+        /// field at all, so its node speed is not tunable. Giving it a knob
+        /// is a balance change to a tuned curve, so it is logged in
+        /// BACKLOG.md rather than made here; this rename just stops the
+        /// field lying about whose speed it sets.
+        ///
+        /// It was also the only field in this class with no doc comment,
+        /// which is its own kind of tell.</summary>
+        public static int DcNodeFineTilesPerTick = 2;
 
         /// <summary>Both a DC and a helper-T freeze for this long when they
         /// pair (§5c step 5) -- the cost that makes a mismatched pairing an
@@ -260,7 +276,7 @@ namespace ImmunologyTD.Adaptive
             DcLaneRepelAxisRange = 12;
             DcPatrolSweepBias = 1.8f;
             LymphocyteLifespanSeconds = 20f;
-            LymphocyteFineTilesPerTick = 2;
+            DcNodeFineTilesPerTick = 2;
             PairingSeconds = 1.5f;
             NodePairingContactFineTiles = 3;
             NodeColocalisationSourceStrength = 18f;

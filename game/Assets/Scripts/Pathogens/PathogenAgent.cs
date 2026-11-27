@@ -278,7 +278,6 @@ namespace ImmunologyTD.Pathogens
         public const float IncubationSeconds = 15f;
         public const float SpreadRetryIntervalSeconds = 1f;
 
-        private bool hasSpread;
 
         /// <summary>When THIS infection began -- carried by the pathogen, not
         /// stored only in the slot, because a pathogen now moves between
@@ -363,6 +362,13 @@ namespace ImmunologyTD.Pathogens
             PathogenSpecies? speciesOverride = null)
         {
             BindContext(board, tissueGrid, gutWall, tally, onExit, onSpawnNear);
+            // Sprint 39: hold this invariant at ACQUIRE, not only at release.
+            // Neither Initialize path cleared it, so a recycled instance that
+            // somehow kept it would render nothing at all --
+            // ApplySpeciesVisual does `sr.enabled = !IsIntracellular` -- and
+            // behave normally: an invisible pathogen walking the lumen. Safe
+            // today only because one release site always calls ResetForPool.
+            IsIntracellular = false;
             EnsureSprite();
 
             // A named species wins; a bare class resolves to its generic;
@@ -385,7 +391,6 @@ namespace ImmunologyTD.Pathogens
 
             State = PathogenState.Lumen;
             InterfacePosition = -1;
-            hasSpread = false;
             spreadsUsed = 0;
             disseminatingSince = -1f;
             contactFlashTimer = 0f;
@@ -420,6 +425,13 @@ namespace ImmunologyTD.Pathogens
             PathogenSpecies? speciesOverride = null)
         {
             BindContext(board, tissueGrid, gutWall, tally, onExit, onSpawnNear);
+            // Sprint 39: hold this invariant at ACQUIRE, not only at release.
+            // Neither Initialize path cleared it, so a recycled instance that
+            // somehow kept it would render nothing at all --
+            // ApplySpeciesVisual does `sr.enabled = !IsIntracellular` -- and
+            // behave normally: an invisible pathogen walking the lumen. Safe
+            // today only because one release site always calls ResetForPool.
+            IsIntracellular = false;
             EnsureSprite();
 
             Species = speciesOverride ?? SpeciesRoster.GenericFor(pClass);
@@ -428,7 +440,6 @@ namespace ImmunologyTD.Pathogens
             SetHealthForClass();
             AssignVirusTraits();
             InterfacePosition = -1;
-            hasSpread = false;
             spreadsUsed = 0;
             disseminatingSince = -1f;
             contactFlashTimer = 0f;
@@ -929,7 +940,6 @@ namespace ImmunologyTD.Pathogens
             InterfacePosition = -1;
             CurrentCoarse = slot;
             Current = board.CoarseCenterFine(slot);
-            hasSpread = false;
             spreadsUsed = 0;
             disseminatingSince = -1f;
             lastSpreadAttemptTime = float.NegativeInfinity;
@@ -1009,11 +1019,25 @@ namespace ImmunologyTD.Pathogens
         {
             if (IsIntracellular) return;
 
+            // Sprint 39: `WithinTropismAt` was missing here. Its own doc says
+            // "a species with 0 here has no restriction, which is every other
+            // species, so no call site needs a species check" -- i.e. every
+            // call site is meant to carry the guard, and this one did not.
+            // CanTakeHostAt and SettleIntoTissue both have it, so rotavirus
+            // respected the villus tip on ARRIVAL and then ignored it for
+            // every budded virion afterwards, spreading to any depth and
+            // disseminating from the basal row. That made the crypt answer
+            // in its own profile -- "the virus cannot reach the stem cells
+            // in the pits below" -- false in the shipped build, and broke
+            // the one thing rotavirus is in this game to teach.
+            // Rotavirus is the only species with a non-zero window, so this
+            // changes nothing for anything else.
             if (tissueGrid.IsHealthyHost(CurrentCoarse)
+                && WithinTropismAt(CurrentCoarse)
                 && Random.value < InvasionTuning.VirusEntryChancePerTick
                 && tissueGrid.TryInfect(CurrentCoarse, this, currentTime))
             {
-                tissueGrid.ReleaseOccupant(CurrentCoarse);
+                tissueGrid.ReleaseOccupant(CurrentCoarse, this);
                 EstablishInfection(currentTime);
                 return;
             }
@@ -1023,7 +1047,7 @@ namespace ImmunologyTD.Pathogens
             if (currentTime - freeSinceTime >= InvasionTuning.VirusFreeSurvivalSeconds)
             {
                 State = PathogenState.Cleared;
-                tissueGrid.ReleaseOccupant(CurrentCoarse);
+                tissueGrid.ReleaseOccupant(CurrentCoarse, this);
                 onExit?.Invoke(this);
             }
         }
@@ -1035,7 +1059,6 @@ namespace ImmunologyTD.Pathogens
         {
             IsIntracellular = true;
             infectionStartTime = currentTime;
-            hasSpread = false;
             spreadsUsed = 0;
             disseminatingSince = -1f;
             burnoutRolled = false;
@@ -1089,7 +1112,7 @@ namespace ImmunologyTD.Pathogens
 
             var dest = advanceCandidates[chosen];
             if (!tissueGrid.TryClaimOccupant(dest, this, currentTime)) return false;
-            tissueGrid.ReleaseOccupant(CurrentCoarse);
+            tissueGrid.ReleaseOccupant(CurrentCoarse, this);
 
             lastHeadingAxis = board.AxisIndex(dest) - baseAxis;
             lastHeadingCross = board.CrossIndex(dest) - baseCross;
@@ -1144,7 +1167,7 @@ namespace ImmunologyTD.Pathogens
                     * HostDefence.ViralEntryMultiplier &&
                 tissueGrid.TryInfect(CurrentCoarse, this, currentTime))
             {
-                tissueGrid.ReleaseOccupant(CurrentCoarse);
+                tissueGrid.ReleaseOccupant(CurrentCoarse, this);
                 IsIntracellular = true;
                 infectionStartTime = currentTime;
                 lastReplicationTime = currentTime;
@@ -1260,7 +1283,7 @@ namespace ImmunologyTD.Pathogens
                 return;
             }
 
-            tissueGrid.ReleaseOccupant(CurrentCoarse);
+            tissueGrid.ReleaseOccupant(CurrentCoarse, this);
             if (!tissueGrid.TryClaimOccupant(advanceCandidates[chosen], this, infectionStartTime))
             {
                 // Should be unreachable (freshness was checked above and this
@@ -1285,7 +1308,7 @@ namespace ImmunologyTD.Pathogens
         {
             if (tally != null) tally.ReachedBase++;
             OnReachedBase?.Invoke(board.CoarseToWorldCenter(CurrentCoarse)); // Sprint 15: acute breach flash
-            tissueGrid.ReleaseOccupant(CurrentCoarse);
+            tissueGrid.ReleaseOccupant(CurrentCoarse, this);
             State = PathogenState.Cleared;
             onExit?.Invoke(this);
         }
@@ -1481,7 +1504,6 @@ namespace ImmunologyTD.Pathogens
             if (onSpawnNear != null && onSpawnNear(CurrentCoarse, Species, false, currentTime))
             {
                 spreadsUsed++;
-                hasSpread = true;
             }
         }
 
@@ -1524,6 +1546,12 @@ namespace ImmunologyTD.Pathogens
             tissueGrid.KillHostCell(at, Species);
             IsIntracellular = false;
             if (tally != null) tally.ReachedBase++;
+            // Sprint 39: this path charged a life and drew nothing. There are
+            // two ReachedBase++ sites and only ReachBase fired the Sprint 15
+            // breach flash, so an intracellular focus crossing the basal row
+            // dropped the lives counter with no event anywhere on screen --
+            // which reads as the counter being broken rather than as damage.
+            OnReachedBase?.Invoke(board.CoarseToWorldCenter(at));
             State = PathogenState.Cleared;
             onExit?.Invoke(this);
             return true;
@@ -1589,7 +1617,6 @@ namespace ImmunologyTD.Pathogens
             tissueGrid.KillHostCell(at, Species); // this species' antigen in the debris
             IsIntracellular = false;
             freeSinceTime = currentTime;
-            hasSpread = false;
             spreadsUsed = 0;
             disseminatingSince = -1f;
             tissueGrid.TryClaimOccupant(at, this, currentTime);
@@ -1658,7 +1685,7 @@ namespace ImmunologyTD.Pathogens
         private void ClearFromCombat()
         {
             State = PathogenState.Cleared;
-            tissueGrid.ReleaseOccupant(CurrentCoarse);
+            tissueGrid.ReleaseOccupant(CurrentCoarse, this);
             onExit?.Invoke(this);
         }
 
@@ -1743,7 +1770,6 @@ namespace ImmunologyTD.Pathogens
             PlaqueIndex = -1;
             adhesionRefractoryUntil = float.NegativeInfinity;
             contactFlashTimer = 0f;
-            hasSpread = false;
             spreadsUsed = 0;
             disseminatingSince = -1f;
             lastSpreadAttemptTime = float.NegativeInfinity;

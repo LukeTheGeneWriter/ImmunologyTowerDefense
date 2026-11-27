@@ -181,7 +181,17 @@ namespace ImmunologyTD.UI
         {
             UiTheme.Show(startButton, rounds.Phase == RoundPhase.Building);
             UiTheme.Show(waveBlock, rounds.Phase == RoundPhase.Active);
-            UiTheme.Show(gameOver, rounds.Phase == RoundPhase.Defeat);
+            bool over = rounds.Phase == RoundPhase.Defeat;
+            bool won = rounds.Phase == RoundPhase.Victory;
+            UiTheme.Show(gameOver, over || won);
+            if (over || won)
+            {
+                // Sprint 39: one label, two endings. Reusing the slot keeps
+                // this to a few lines; a proper end-of-curriculum screen is
+                // the Director's call (BACKLOG).
+                gameOver.text = won ? "CURRICULUM COMPLETE" : "GAME OVER";
+                gameOver.style.color = won ? UiTheme.Gold : UiTheme.Bad;
+            }
             lastEmitted = lastTarget = lastLive = -1;
 
             switch (rounds.Phase)
@@ -219,6 +229,10 @@ namespace ImmunologyTD.UI
                     break;
                 case RoundPhase.Defeat:
                     caption.text = $"{rounds.RoundsCleared} round(s) cleared.";
+                    break;
+                case RoundPhase.Victory:
+                    caption.text =
+                        $"All {RoundScript.ScriptedRounds} rounds cleared.";
                     break;
             }
         }

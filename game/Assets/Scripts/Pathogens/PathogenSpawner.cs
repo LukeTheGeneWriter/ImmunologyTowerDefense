@@ -364,6 +364,24 @@ namespace ImmunologyTD.Pathogens
                     foodCrossIndex -= board.FlowCrossStep;
                     while (batchEmitted < batchTarget && live.Count < maxLivePathogens)
                         SpawnFromFood();
+                    // Sprint 39: **the round could stop ending, permanently.**
+                    // This drain is gated on the live cap like every other
+                    // emit path, and it runs exactly once -- AdvanceFood is
+                    // never called again after foodActive goes false. So if
+                    // the board happened to be at maxLivePathogens on the
+                    // instant the bolus left (a viral or intracellular focus
+                    // replicating in tissue pins it there; RequestSpawnNear
+                    // caps at 150 where wall division caps at 140), the loop
+                    // delivered nothing, batchEmitted stayed below
+                    // batchTarget forever, and BatchComplete tests that
+                    // BEFORE it reaches `if (foodRound) return foodExited`.
+                    // The wave counter froze short of target, no buy phase
+                    // ever came, and the run was over without ending.
+                    // The bolus has left: whatever it did not deliver is
+                    // never going to arrive, so the target IS what was
+                    // emitted. Anything else is an accounting lie that
+                    // deadlocks the round.
+                    batchTarget = batchEmitted;
                     foodActive = false;
                     foodExited = true;
                     Peristalsis.BolusActive = false;

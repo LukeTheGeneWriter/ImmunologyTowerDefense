@@ -114,6 +114,14 @@ namespace ImmunologyTD.UI
             for (int i = 0; i < Items.Length; i++) yield return (Items[i].Name, Items[i].Effect, Items[i].Why);
         }
 
+        /// <summary>Sprint 39: the two-line label actually drawn on each tile,
+        /// for the glyph audit. Separate from <see cref="TeachingText"/> so
+        /// that tuple's shape stays put.</summary>
+        internal static IEnumerable<(string name, string shortLabel)> TileLabels()
+        {
+            for (int i = 0; i < Items.Length; i++) yield return (Items[i].Name, Items[i].Short);
+        }
+
         private sealed class TileView
         {
             public Button Root;
