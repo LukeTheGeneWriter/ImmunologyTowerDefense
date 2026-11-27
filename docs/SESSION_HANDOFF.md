@@ -1,4 +1,4 @@
-# Session Handoff — 2026-11-27 (after Sprint 36)
+# Session Handoff — 2026-11-27 (after Sprint 37)
 
 A checkpoint written by the head session. **This is a living file:
 overwrite it at the next checkpoint rather than accumulating dated
@@ -6,62 +6,58 @@ copies.** It is not one of `WORKFLOW.md` §3's canonical docs; if it
 contradicts `SPRINT_PLAN.md`, `ENGINE_STATUS.md` or `INTERFACE.md`, those
 win.
 
-## START HERE — two things, in this order
+## START HERE — the Director plays, and reads two files
 
-### 1. The biology has not been fact-checked. Do it first.
-
-Sprint 36 wrote **~40 new sentences of teaching copy** — 25 upgrade
-mechanisms, 8 shop mechanisms, 6 pathogen strategies and 15 "what works"
-lines — and **only one of them has been checked against the literature**
-(the fascin line: Zeyn et al., *Cancers* 2022,
-[doi:10.3390/cancers14112738](https://doi.org/10.3390/cancers14112738)).
-
-A literature pass was dispatched and **was stopped by a safety filter
-before it reported** (`[bio]`, request `req_011ChTVv5byRU8FwBJRU77rq`).
-The same filter covers this session, so a fresh session or a different
-model has to do it. **Tell the Director this before he reads the copy** —
-he is a gene writer and has corrected the project's biology repeatedly
-(`verify-biology-against-literature`); handing him unverified prose as if
-it were checked is the one thing that would waste his time.
-
-Everything to check is collected in **`docs/TEACHING_CONTENT.md`**, which
-is generated from the three source files and exists for exactly this. The
-lines flagged there as least certain: the neutrophil Mcl-1 lifespan
-figure, MARCH1 and pMHC-II stability, eosinophil support of plasma cells
-(possibly refuted in 2018), γδ IELs and occludin, KGF-1 in the intestine,
-IL-15 and coeliac disease, and "a cholera vaccine's protection is IgA".
-
-### 2. Then serve the build and let the Director play
+### 1. Serve the build and let him play
 
 ```
-tools/serve_webgl.py        # → http://localhost:8000
+tools/serve_webgl.py        # -> http://localhost:8000 (8001 if his uvicorn holds 8000)
 ```
 
-The Sprint 36 build is made. **Nothing built this sprint has been seen
-running by a human**, and the harness explicitly cannot help: batchmode
-runs no layout pass, so nothing in 1,146 checks can tell legible from
-illegible.
+**Nothing built in Sprints 36-37 has been seen running by a human**, and
+the harness explicitly cannot help: batchmode runs no layout pass, so
+nothing in 1,172 checks can tell legible from illegible.
 
 **What to ask him:**
 
-- **The profile** — is it the right size, is it legible, does it say
-  enough? It is 540 px with four sections.
+- **The profile** - right size, legible, says enough? 540 px, four
+  sections.
 - **The reveal pace.** Answers appear at 5 / 20 / 40% knowledge, i.e.
   one, about three, and about five teaching meetings. Guesses. Does
   earning them feel like learning, or like being made to wait?
-- **The mechanism line** — does it read as a *different kind* of sentence
+- **The mechanism line** - does it read as a *different kind* of sentence
   from the effect above it? That is what the blue and the left rule are
-  for.
-- **Cholera and A/E rounds are harder now** and were deliberately not
-  re-tuned: daughters born on the wall used to lose their species, so
-  every *Vibrio* daughter was a plain gut bacterium with no toxin. Are
-  those rounds still winnable?
-- **Fascin** — buy it on a dendritic-cell niche and watch the node. Can
-  you see one DC holding two or three T cells at once?
+  for. Several got longer in Sprint 37 when a vague word was replaced by
+  a measured number.
+- **Cholera and A/E rounds are harder** since the Sprint 36 daughter-
+  species fix and were deliberately not re-tuned. Still winnable?
+- **Fascin** - buy it on a dendritic-cell niche and watch the node. Can
+  you see one DC holding two or three T cells at once? (The literature
+  says a real DC engages **more than ten** simultaneously, on its
+  dendrites.)
 - The four questions from Sprint 35 are still formally open (curriculum
-  as teaching, round 40, IgA perceptible, A/E distinguishable). His
-  Sprint 35 report was "a great play session" and "I love the message
-  setup", which is evidence but not an answer to any of the four.
+  as teaching, round 40, IgA perceptible, A/E distinguishable).
+
+### 2. The two files that need his pen
+
+**`docs/TEACHING_CONTENT.md`** - every teaching sentence in one place,
+now literature-checked. He asked to set the voice together and he has
+not yet. Round messages are still untouched, waiting for it.
+
+**`docs/LITERATURE_PASS.md`** - what the fact-check found, with
+citations. Three items in it are his call, not copy edits:
+
+1. **Two upgrade names changed**, because the old name was the false
+   part: `Eosinophil-supported niche` -> `Stromal survival niche`, and
+   `IL-15 priming` -> `IL-12 and IL-18 priming`. A rename is player-
+   facing; he may prefer a different word.
+2. **`BACKLOG.md` row 8: the macrophage kill-budget is biologically
+   inverted.** A macrophage is not used up by eating - digesting a corpse
+   primes it. Suggested shape is a cooldown instead of a kill count. It
+   is a balance change to a tuned 40-round curve.
+3. **Row 1 of "said but not done" is still unresolved** - "Harden vs
+   viral entry" sells something it does not do and there is no honest
+   rewording that keeps the row's name.
 
 ## What Sprint 36 was
 
@@ -150,6 +146,30 @@ Full detail in `BACKLOG.md` → "Open after Sprint 36".
 
 ## Traps worth carrying forward
 
+- **A green harness is not a true sentence - and now there is one that
+  checks a sentence.** `Sprint37Verification` holds a blocklist of 17
+  retired claims and asserts each is absent from every teaching surface.
+  It cannot check truth; it makes a correction durable. If you retire a
+  claim, add the phrase and the reason there and the evidence in
+  `LITERATURE_PASS.md`. If the literature moves and you want a claim
+  back, delete its entry and say why - **do not soften the match so it
+  passes.**
+- **Five agents reading papers found nine errors that 1,146 checks could
+  not.** The fact-check is not optional polish on teaching copy; it is
+  the only thing that can catch this class of defect. Budget it into any
+  sprint that writes player-facing biology.
+- **Give a fact-checking agent the surrounding context, not a bare
+  sentence.** One agent "corrected" *"They eat the dead as well as the
+  living"* as unsupported, having read "they" as the bacterium when it
+  means the macrophages - efferocytosis, which another agent in the same
+  run verified. No change was made. A confident correction of something
+  true is the failure mode of checking excerpts.
+- **A safety filter is a property of the model, not the task.** Sprint 36
+  had this pass stopped mid-flight on one model and reported that
+  honestly rather than guessing at the biology. It ran clean on Opus with
+  the same briefs. If a legitimate pass is refused, say so and hand it on
+  - do not substitute training knowledge for a literature check and call
+  it checked.
 - **A green harness is not a true sentence.** The newest one: a
   description of a mechanic is a claim nobody was checking. If you add
   player-facing text this sprint, trace the value it describes to the

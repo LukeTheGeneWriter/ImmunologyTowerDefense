@@ -1909,6 +1909,56 @@ needs a component's `Awake()`-built state should either call an explicit
 init method directly or use a lazy-init guard like `PrefabPool.EnsurePool()`
 now does, not assume `AddComponent` alone is enough.
 
+## Sprint 37 — the literature pass Sprint 36 owed
+
+**Suite: 28 methods, 1,172 checks, all green** (was 27 / 1,146).
+`Sprint37Verification`: 26 checks. WebGL **Succeeded at 9,351,304 bytes,
+0 errors**.
+
+Sprint 36 shipped ~40 sentences of teaching copy with the biology
+unverified: the literature pass it dispatched was stopped by a safety
+filter before reporting, and only the fascin line had ever been checked.
+Sprint 37 ran that pass — five parallel sweeps over PubMed and Consensus,
+**41 claims, 9 of them wrong.** Verdicts and citations:
+`docs/LITERATURE_PASS.md`.
+
+### What exists now
+
+- **`docs/LITERATURE_PASS.md`** — the evidence behind every teaching
+  sentence in the game. The thing to hand a teacher who asks "says who?".
+- **`Sprint37Verification`** — the first harness in this project that
+  asserts on the *content* of a claim rather than the existence of a
+  value. It holds a **blocklist of 17 retired phrases**, each one a claim
+  the literature pass found false, asserted absent from every teaching
+  surface at once (33 upgrade rows × 3 strings, plus every species'
+  strategy, warning, kind and counters). It cannot check that a sentence
+  is true — nothing here can — but it makes a correction durable, which
+  is the part a harness *can* own. "The cell's own bleach" is a lovely
+  phrase and it will suggest itself to a later sprint again.
+- **Three upgrade names changed**, because in each case the name was the
+  false part: `Eosinophil-supported niche` → `Stromal survival niche`
+  (the 2014 eosinophil/IgA result failed to replicate under littermate
+  controls and the originating lab conceded it), and `IL-15 priming` →
+  `IL-12 and IL-18 priming` (the row writes the IFN-γ aura rate, and
+  IL-15 does not drive interferon — IL-12 with IL-18 does, by ~10×).
+- **Nine rewritten sentences and four softened absolutes** across
+  `ProgenitorUpgradeCatalog`, `ShopView` and `PathogenSpecies`. No
+  mechanic changed.
+- **`BACKLOG.md` → "Said but not done" rows 8 and 9** — two findings that
+  are mechanics rather than copy. Row 8 is the interesting one: **the
+  macrophage kill-budget is biologically inverted.** A macrophage is not
+  consumed by eating; digesting a corpse *primes* it for the next round.
+  Being spent after N kills is neutrophil behaviour, which the game
+  already models correctly on the neutrophil.
+
+### The limit, restated
+
+**A green suite still cannot tell you the biology is right.** 1,172
+checks could not have caught any of the nine errors, and did not. What
+caught them was five agents reading papers. The harness's job afterwards
+is only to stop a corrected claim from drifting back — and the blocklist
+is as good as the list of things somebody thought to retire.
+
 ## Sprint 36 — profiles, mechanisms, fascin
 
 **Suite: 27 methods, 1,146 checks, all green** (was 26 / 983).

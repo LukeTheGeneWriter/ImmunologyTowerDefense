@@ -1362,3 +1362,48 @@ upgrade now says why it works.
   descriptions did not match what happens. The wording is corrected where
   a true sentence was available; the list of the rest is in the backlog
   for a decision.
+
+## Sprint 37 -- 2026-11-27
+The teaching copy got fact-checked, and nine sentences were wrong.
+
+- **The literature pass Sprint 36 owed.** That sprint shipped ~40 new
+  teaching sentences with the biology unverified -- its dispatched pass
+  was stopped by a safety filter before reporting, and only the fascin
+  line had ever been checked. Five parallel sweeps over PubMed and
+  Consensus checked **41 claims: 25 correct, 9 wrong, 4 absolutes
+  softened.** Verdicts and citations in `docs/LITERATURE_PASS.md`.
+- **The worst error was a species error.** "Interferon-y tells a
+  macrophage to switch on iNOS and make nitric oxide" is mouse
+  physiology; human macrophages do not run that pathway and lack the
+  cofactor. It now names the killing state and carries the species
+  contrast.
+- **Three upgrade names changed, because the name was the false part.**
+  `Eosinophil-supported niche` -> `Stromal survival niche` (the 2014
+  eosinophil/IgA-plasma-cell result failed to replicate under littermate
+  controls, and the originating lab's own follow-up pinned it on
+  microbiota drift). `IL-15 priming` -> `IL-12 and IL-18 priming` (the
+  row writes the interferon-aura rate, and IL-15 arms killing, not
+  interferon). Rotavirus's dsRNA answer now admits that NSP1 is built to
+  silence that very alarm -- better teaching than the clean defence it
+  replaced.
+- **Four absolutes softened** -- "and nowhere else", "cannot reach the
+  membrane", "only that dimer", "no brush border" -- plus the complement
+  line, which was backwards: C3 lands everywhere including host cells,
+  and host regulators switch it off afterwards. The discrimination is in
+  the shutdown, not the landing.
+- **`Sprint37Verification` -- the first harness here that asserts on the
+  content of a claim.** A blocklist of 17 retired phrases, each asserted
+  absent from every teaching surface at once. It cannot check that a
+  sentence is true; it stops a correction from drifting back.
+- **Two findings were mechanics, not copy, and were logged not changed**
+  (`BACKLOG.md` rows 8-9). The notable one: the macrophage kill-budget is
+  biologically inverted -- a macrophage is primed by eating, not consumed
+  by it. Being spent after N kills is neutrophil behaviour, which the
+  game already models correctly on the neutrophil.
+- Two of the game's numbers turned out to be **more current than the
+  textbook**: the neutrophil's "about a day" (the 6-8 h figure was an
+  ex-vivo artefact and the 5.4-day headline was refuted), and fascin's
+  dendrite story, where one DC engages more than ten T cells at once.
+
+Suite: 28 methods, 1,172 checks, all green. WebGL 9,351,304 bytes,
+0 errors. No mechanic changed.

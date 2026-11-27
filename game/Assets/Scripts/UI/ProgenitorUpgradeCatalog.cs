@@ -63,7 +63,7 @@ namespace ImmunologyTD.UI
         {
             new Row("Efferocytic capacity",
                     "Clears debris markedly faster — frees dead ground to regrow.",
-                    "A dying cell flips phosphatidylserine to its outer face as an eat-me signal. Receptors such as MerTK grip it and the corpse is swallowed without alarm.",
+                    "A dying cell flips phosphatidylserine to its outer face as an eat-me signal. Bridging proteins coat it, MerTK grips those, and the meal actively calms the tissue.",
                     "UnitLifecycleTuning.EfferocytosisDebrisPerTick 0.05 → +0.03/lvl", 30, 3),
             // Sprint 29: was "Tissue residency (M2)". M1/M2 as discrete
             // states is something the field published a consensus paper to
@@ -76,7 +76,7 @@ namespace ImmunologyTD.UI
             // unobservable. Base 5, +2 a level.
             new Row("Sustained respiratory burst",
                     "+2 kills before the cell is spent — a macrophage line that works for longer before the marrow has to replace it.",
-                    "NADPH oxidase loads electrons onto oxygen to make superoxide inside the phagosome — the cell's own bleach, and costly to keep making.",
+                    "NADPH oxidase pushes electrons onto oxygen to make superoxide inside the phagosome — a corrosive burst that costs the cell its whole sugar supply to run.",
                     "UnitLifecycleTuning.KillLimit 5 → +2/lvl", 40, 3),
             new Row("Pseudopod reach",
                     "The cell touches — and clears — pathogens one tile further out.",
@@ -114,7 +114,7 @@ namespace ImmunologyTD.UI
             // maturation).
             new Row("pMHC-II stabilisation",
                     "Each trip to the node is worth more presentations before the cell goes back for antigen.",
-                    "A maturing dendritic cell switches off MARCH1, the enzyme that tags MHC II for recycling, so each peptide stays on show for days.",
+                    "A maturing dendritic cell switches off MARCH1, the enzyme that tags MHC II for destruction, so a peptide display that lasted ten hours now lasts over a hundred.",
                     "AdaptiveUnitTuning.DcPresentationsBonus: DcPresentationsPerCargo 4 → +2/lvl", 35, 3),
             new Row("CCR7 expression",
                     "The cell migrates faster — antigen reaches the node sooner.",
@@ -177,7 +177,7 @@ namespace ImmunologyTD.UI
             // Sprint 29, the Director's memory row.
             new Row("Memory T cells",
                     "The better you already know a pathogen, the more readily a meeting recognises it again.",
-                    "When the fight ends most of the clone dies. A few percent stay as memory cells, maintained by IL-7 and IL-15: more numerous than before, and already primed.",
+                    "When the fight ends about 95% of the clone dies. The few percent left stay as memory cells, kept alive by IL-7: far more numerous than before, and already primed.",
                     "AdaptiveUnitTuning.MemoryRecallLevel → +1/lvl (scales with that species' knowledge)", 50, 3),
         };
 
@@ -194,7 +194,7 @@ namespace ImmunologyTD.UI
             // ceiling, so raising a kill limit would buy nothing.
             new Row("Granzyme B loading",
                     "Recognises and kills an infected cell faster once it is in contact.",
-                    "Perforin opens pores in the target and granzyme B enters to set off the cell's own caspases. It dies from the inside, with its contents kept in.",
+                    "Perforin punches pores and granzyme B gets through into the target, switching on the cell's own suicide enzymes. It dies from the inside, with its contents kept in.",
                     "UnitLifecycleTuning.StressSenseChancePerTick 0.03 → +0.012/lvl", 45, 3),
             new Row("Interstitial patrol",
                     "Covers ground faster between targets.",
@@ -202,7 +202,7 @@ namespace ImmunologyTD.UI
                     "UnitLifecycleTuning.FineTilesPerTick 3 → +1/lvl", 40, 2),
             new Row("Immunological synapse reach",
                     "Engages infected cells one tile further out.",
-                    "LFA-1 on the T cell grips ICAM-1 on the target and seals a ring. The granules are fired into the gap inside it, and nowhere else.",
+                    "LFA-1 on the T cell grips ICAM-1 on the target and seals a ring. The granules fire into the gap inside it, so almost all the damage lands on the cell being held.",
                     "UnitLifecycleTuning.ContactRadiusFineTiles 2 → 3", 45, 1),
         };
 
@@ -211,13 +211,22 @@ namespace ImmunologyTD.UI
             // Three orthogonal rows: aura RATE, aura RADIUS, own killing.
             // No population row — NK proliferation is unchanged during
             // acute infection, so a clonal-expansion shape would be a lie.
-            new Row("IL-15 priming",
+            // Sprint 37 (literature pass): was "IL-15 priming". IL-15
+            // trans-presentation is real and IS what a DC does to a resting
+            // NK cell -- but its documented payload is CYTOTOXIC ARMING
+            // (granzyme/perforin), not interferon. IL-15 alone is a weak
+            // IFN-γ inducer; the pair that actually drives it is IL-12 with
+            // IL-18 (IL-15+IL-12 gave 24 ng/ml against 225 for IL-18+IL-12,
+            // Fehniger 1999). This row's field is the IFN-γ aura RATE, so
+            // the name moved to the cytokines that produce interferon
+            // rather than the mechanic moving to match a wrong name.
+            new Row("IL-12 and IL-18 priming",
                     "Pulses its interferon signal more often.",
-                    "Dendritic cells present IL-15 on their own surface to a resting NK cell, arming it to release interferon the moment it is triggered.",
+                    "A dendritic cell feeds an NK cell IL-12 and IL-18 together. Either one alone does little; the pair is what makes it pour out interferon.",
                     "UnitLifecycleTuning.IfnGammaAuraChancePerTick 0.02 → +0.008/lvl", 40, 2),
             new Row("IFN-γ diffusion",
                     "The interferon field reaches further — more macrophages caught per pulse.",
-                    "Interferon-γ tells a macrophage to switch on iNOS and make nitric oxide — the classically activated state that kills what it has eaten.",
+                    "Interferon-γ flips a macrophage into its killing state, flooding whatever it has swallowed with reactive oxygen and acid. Mouse cells add nitric oxide; human ones barely do.",
                     "UnitLifecycleTuning.IfnGammaAuraCoarseRadius 3 → +1/lvl", 45, 2),
             // Cap 1 on purpose: NKG2D up also means killing stressed-but-
             // UNINFECTED enterocytes, and more than one level would start
@@ -261,7 +270,7 @@ namespace ImmunologyTD.UI
             // deliberately NOT a row here.
             new Row("Polymeric IgA assembly",
                     "Antibody is assembled and exported faster.",
-                    "The J chain joins two IgA molecules tail to tail. Only that dimer fits the transporter that carries antibody across the gut wall.",
+                    "The J chain joins IgA molecules tail to tail. Only J-chain-linked IgA fits the transporter that carries antibody across the gut wall; a lone IgA cannot.",
                     "UnitLifecycleTuning.AntibodySecretionIntervalSeconds 1.1 → −0.25/lvl, floor 0.35", 45, 2),
             // Secretory component is the piece of pIgR that stays bound to
             // IgA after transport and protects it from proteolysis in the
@@ -272,9 +281,20 @@ namespace ImmunologyTD.UI
                     "UnitLifecycleTuning.AntibodyLifespanBonusSeconds → +1.5s/lvl", 40, 2),
             // NOT a lifespan row for the CELL: plasma cells have no
             // lifespan field, so one would have been inert on arrival.
-            new Row("Eosinophil-supported niche",
+            // Sprint 37 (literature pass): was "Eosinophil-supported
+            // niche". The 2014 Immunity result that eosinophils are
+            // required for intestinal IgA plasma cells FAILED TO REPLICATE
+            // once littermate controls were used (Singh 2019), and the
+            // originating lab's own follow-up concluded "not eosinophils,
+            // but specific bacteria determine mucosal IgA production"
+            // (Beller 2020) -- co-housing restored IgA in eosinophil-
+            // deficient mice. A region-specific eosinophil->APRIL role
+            // survives in human ileum (Sturm 2023), but the flat claim does
+            // not, so the cell type is out of the name. IL-6 is also out:
+            // it supports splenic plasma cells and circulating IgG, not IgA.
+            new Row("Stromal survival niche",
                     "Holds more plasma cells in the tissue at once.",
-                    "A plasma cell survives only where its neighbours supply APRIL and IL-6. Those niches are limited, and that is what caps the population.",
+                    "A plasma cell lives only where neighbours hand it survival signals such as APRIL. Those niches are few, and a new cell has to displace an old one to take one.",
                     "UnitLifecycleTuning.MaxActiveChildren 2 → +1/lvl", 40, 2),
         };
 

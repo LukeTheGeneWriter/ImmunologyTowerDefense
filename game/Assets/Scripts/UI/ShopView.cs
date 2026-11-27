@@ -53,11 +53,11 @@ namespace ImmunologyTD.UI
             // only fires at crypt lanes -- and the text now says so.
             new Entry { Item = ShopItem.BarrierMucusTurnover, Name = "Mucus turnover", Short = "Mucus\nturnover", Real = true,
                 Effect = "Your crypts flush a wider stretch of wall, and recharge sooner. Needs at least one Crypt.",
-                Why = "Goblet cells release MUC2 mucin, which swells into a gel on contact with water. A burst of it carries away whatever is stuck to the wall.",
+                Why = "Goblet cells release MUC2 mucin, which unfolds and swells into a gel the moment it hits the gut fluid. A burst of it carries away whatever is stuck to the wall.",
                 Icon = (b, s) => UiTheme.Layer(b, SpriteShapes.IconDroplet, new Color(0.55f, 0.82f, 0.96f), s) },
             new Entry { Item = ShopItem.HostDsRnaSensor, Real = true, Name = "Host dsRNA sensor", Short = "dsRNA\nsensor",
                 Effect = "A virus-infected cell can notice the virus and self-destruct cleanly, leaving a little antigen behind.",
-                Why = "Long double-stranded RNA does not occur in a healthy cell. The sensors RIG-I and MDA5 detect it and raise the alarm.",
+                Why = "A healthy cell makes some double-stranded RNA of its own, and edits it so the sensors ignore it. MDA5 reads long foreign pieces, RIG-I short ones, and raises the alarm.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.HostCellInfectedViral, Palette.HostInfectedViral, s, 0.85f);
@@ -74,7 +74,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.HostBacterialResistance, Real = true, Name = "Glycocalyx (MUC17)", Short = "Glyco-\ncalyx",
                 Effect = "Host cells take less damage from a grazing bacterium.",
-                Why = "MUC17 mucins stand on the microvilli like a dense brush. A bacterium cannot reach the membrane beneath it.",
+                Why = "MUC17 mucins stand on the microvilli like a dense brush. A bacterium has to get through it before it can touch the membrane beneath.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.HostCell, Palette.HostHealthy, s, 0.85f);
@@ -83,7 +83,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.ComplementBaseline, Real = true, Name = "Complement", Short = "Comple-\nment",
                 Effect = "Raises baseline C3 in the tissue: your cells kill free pathogens faster on contact.",
-                Why = "C3 sticks to any surface that lacks the host's own protective proteins. Phagocytes carry receptors for it and eat what it marks.",
+                Why = "C3 lands on surfaces at random, and only host surfaces carry proteins that switch it off again. Phagocytes have receptors for the tag that stays, and eat what it marks.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.LargeBacterium, Palette.Bacterium, s, 0.80f);
@@ -91,7 +91,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.Crypt, Name = "Crypt", Short = "Crypt", Real = true,
                 Effect = "A stem-cell niche at the gut wall. Nearby tissue regrows faster.",
-                Why = "Lgr5 stem cells at the base of each crypt divide about once a day. Their daughters climb the villus and renew the whole lining in under a week.",
+                Why = "Lgr5 stem cells at the base of each crypt divide about once a day. Their daughters climb the villus and renew the whole lining in about a week.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.Crypt, Palette.CryptPocket, s);
@@ -99,7 +99,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.MCellSampling, Name = "M-cell sampling", Short = "M-cell\nsampling", Real = true,
                 Effect = "The Peyer's patch samples pathogens in the gut and hands antigen to dendritic cells.",
-                Why = "M cells have no brush border. They carry particles across the wall whole, into a pocket where dendritic cells are waiting.",
+                Why = "M cells have almost no brush border. They carry particles across the wall whole, into a pocket where dendritic cells are waiting.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.PeyerDome, Palette.PeyerDome, s, 1f, 0f, 0.12f);

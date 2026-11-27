@@ -511,7 +511,7 @@ namespace ImmunologyTD.Pathogens
                 Strategy = "It swims for the gut wall and multiplies there. Past the wall it walks through the tissue until it finds a healthy cell, climbs inside where nothing can touch it, and feeds until the cell bursts.",
                 Counters = Answers(
                     ("Macrophages and neutrophils, early",
-                     "Outside a cell it is only a bacterium. Every one eaten in the open is one that never gets inside."),
+                     "Outside a cell it is only a bacterium, and antibody can reach it there. Every one destroyed in the open is one that never reaches a cell of its own."),
                     ("Cytotoxic T cells",
                      "Killing the cell it hides in before that cell bursts takes the whole brood down with it. They need 10% knowledge of it first."),
                     ("B cells",
@@ -538,7 +538,7 @@ namespace ImmunologyTD.Pathogens
                     ("γδ T cell (IEL)",
                      "It lives inside the wall itself, breaks up a crowd before the crowd can force a breach, and mends the damage."),
                     ("Secretory IgA",
-                     "Antibody at the wall clumps the bacteria together. A clump cannot crowd the wall, and the gut sweeps it away.")),
+                     "Antibody at the wall sticks the bacteria together as they divide. A clump cannot crowd the wall, and the gut sweeps it away.")),
             };
 
             // -- Rotavirus --------------------------------------------------
@@ -564,14 +564,14 @@ namespace ImmunologyTD.Pathogens
                 // the CODE does to this species (audit, 2026-11-27), not
                 // against the design docs -- see TEACHING_CONTENT.md.
                 Kind = "Virus · hides inside your cells",
-                Strategy = "It arrives in packets, so a crowd builds at the wall faster than its numbers suggest. It starts in the cells nearest the gut, never stops shedding new virus, and its toxin injures healthy neighbours it has not even entered.",
+                Strategy = "It arrives in packets, so a crowd builds at the wall faster than its numbers suggest. It starts in the mature cells at the tip of the wall, never stops shedding new virus, and its toxin makes healthy neighbours it never entered flood the gut with salt and water.",
                 Counters = Answers(
                     ("Cytotoxic T cells",
-                     "A cell infected by this one never burns out by itself. Something has to end it, and a T cell ends it cleanly."),
+                     "An infected cell will not stop shedding in time on its own. A killer T cell ends it cleanly — and against this virus, antibody in the gut matters just as much."),
                     ("Crypt",
-                     "The stem cells beneath the wall keep rebuilding what the toxin kills. A crypt triples regrowth around it."),
+                     "The virus cannot reach the stem cells in the pits below, so they keep rebuilding what it destroys. A crypt triples regrowth around it."),
                     ("Host dsRNA sensor",
-                     "Its genome is double-stranded RNA, which no healthy cell contains. A cell that senses it destroys itself.")),
+                     "Its genome is long double-stranded RNA, the shape the cell's own sensors hunt for. A cell that senses it raises the alarm — and this virus carries a protein built to silence that alarm.")),
                 // NSP4: a real viral enterotoxin. Harm spreads to cells the
                 // virus never enters, which is why rotavirus damage outruns
                 // rotavirus infection.
@@ -605,14 +605,14 @@ namespace ImmunologyTD.Pathogens
                 // the CODE does to this species (audit, 2026-11-27), not
                 // against the design docs -- see TEACHING_CONTENT.md.
                 Kind = "Bacterium · stays outside your cells",
-                Strategy = "It does not steer for the wall. It swims straight and ends up everywhere. Where it sticks it kills nothing: its toxin loosens the wall beneath it, so any crowd gathered there breaks through sooner.",
+                Strategy = "It does not steer for the wall. It swims straight and ends up everywhere. Where it sticks it kills nothing: its main toxin only makes cells pour out water, while its other proteins chew at the seams between them, so any crowd gathered there breaks through sooner.",
                 Counters = Answers(
                     ("γδ T cell (IEL)",
                      "It sits in the wall and holds back the crowds that the toxin is helping through."),
                     ("Crypt, then Mucus turnover",
                      "A crypt's goblet cells answer a crowd with a flood of mucus that carries it back out into the gut."),
                     ("Secretory IgA",
-                     "Antibody at the wall clumps it and blunts its toxin. This is the protection a cholera vaccine gives.")),
+                     "Antibody against this one's own coat sticks it together and keeps it off the wall. That — not protection from its toxin — is what a cholera vaccine gives.")),
                 // It never takes a host-cell slot, so §1d's
                 // immunogenic-apoptosis row has nothing to act on.
                 NeverEntersCells = true,
@@ -645,7 +645,7 @@ namespace ImmunologyTD.Pathogens
                 // the CODE does to this species (audit, 2026-11-27), not
                 // against the design docs -- see TEACHING_CONTENT.md.
                 Kind = "Bacterium · stays outside your cells",
-                Strategy = "On the wall it divides faster wherever the tissue behind it is dead or infected. Every messy kill and every corpse left lying is food: it grows on the damage your own defence leaves behind.",
+                Strategy = "On the wall it divides faster wherever the tissue behind it is dead or inflamed. Inflammation leaks oxygen and nitrate that it can breathe and its rivals cannot: it grows on the damage your own defence leaves behind.",
                 Counters = Answers(
                     ("Macrophages",
                      "They eat the dead as well as the living. Debris a macrophage has cleared is inflammation this one can no longer feed on."),
