@@ -1407,3 +1407,50 @@ The teaching copy got fact-checked, and nine sentences were wrong.
 
 Suite: 28 methods, 1,172 checks, all green. WebGL 9,351,304 bytes,
 0 errors. No mechanic changed.
+
+## Sprint 38 -- 2026-11-27 / The row we had just fixed was still wrong.
+
+The Director read the Sprint 37 report and asked for the IgA plasma cell
+niche to get a research pass of its own, adding: "it is fine to add or
+remove upgrades if we can't find evidence to support them."
+
+**The upgrade was kept, on evidence.** The gut plasma cell survival niche
+is real and better evidenced than when the row was written. But the
+dedicated pass found **two more errors in the sentence Sprint 37 had
+written hours earlier**, and a third wrong name:
+
+- `Stromal survival niche` -> `Tissue survival niche`. "Stromal" named
+  the wrong tissue: the best-evidenced gut source of plasma cell survival
+  signals is the epithelium (epithelial-specific EGFR deletion abolishes
+  April induction and the lamina propria IgA+ plasma cell gain, Wang
+  2016, doi:10.1038/mi.2016.57).
+- "survival signals such as APRIL" -> "BAFF and APRIL". For IgA
+  specifically both are load-bearing (Eslami 2024,
+  doi:10.1073/pnas.2404309121).
+- "a new cell has to displace an old one" is **deleted**. Time-stamping
+  found turnover unaffected by altered plasma cell production, "governed
+  by niche vacancy rather than displacement" (Robinson 2023,
+  doi:10.1016/j.immuni.2023.04.015). Competition evidence exists but is
+  bone marrow, not gut (Park 2025). Vacancy is also what
+  MaxActiveChildren models -- the mechanic was right and only the
+  sentence was wrong.
+
+New copy: *"A plasma cell lives only where the gut wall feeds it BAFF and
+APRIL. In people the longest-lived sit in that wall for a median of 22
+years."* The number is human carbon-14 birth-dating (Landsverk 2017,
+doi:10.1084/jem.20161590) and is marked as human because mouse reports
+clonal rather than cellular longevity (Simons, Immunity, Dec 2025).
+
+The eosinophil retirement was re-checked from primaries rather than agent
+reports and holds, with a sharper detail: the paper that retracted the
+mechanism is first-authored by the original paper's second author, same
+institute.
+
+`Sprint38Verification`, 13 checks. One Sprint 37 check was narrowed
+rather than edited to pass: it had pinned the name "Stromal", which owned
+no decision once Stromal was itself retired. Suite 29 methods, 1,185
+checks, all green. Logged not built: BACKLOG row 10 -- wall damage should
+lower the plasma cell ceiling, since the epithelium is what feeds them.
+
+Four of five DOIs written from memory into the code comment were wrong
+and were caught by resolving each against PubMed before commit.

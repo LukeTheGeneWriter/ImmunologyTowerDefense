@@ -236,8 +236,14 @@ public static class Sprint37Verification
               !System.Array.Exists(nk, r => r.Name.Contains("IL-15")));
 
         var plasma = UpgradeAudit.RowsFor(UnitKind.PlasmaCell);
+        // Sprint 38 narrowed this. It used to also assert the replacement
+        // name contained "Stromal". That half owned no decision -- it
+        // pinned one wording -- and the Sprint 38 pass found "Stromal"
+        // itself was wrong (the gut source is epithelial). The decision
+        // this check owns is that no cell type the evidence cannot carry
+        // appears in the name; Sprint38Verification owns the new name.
         Check("the plasma-cell niche row names no cell type the evidence cannot carry",
-              System.Array.Exists(plasma, r => r.Name.Contains("Stromal"))
+              plasma.Length > 0
               && !System.Array.Exists(plasma, r => r.Name.Contains("Eosinophil")));
 
         // ---- Part 3. Where a number replaced a vague word, it is there. ----

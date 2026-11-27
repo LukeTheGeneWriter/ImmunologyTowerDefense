@@ -169,9 +169,9 @@ At most 190 characters.
 
 > The transporter, pIgR, is cut as it delivers the antibody. A piece stays wrapped around the IgA and shields it from the gut's proteases.
 
-**Stromal survival niche** — *Holds more plasma cells in the tissue at once.*  ⚠️ *renamed: see below*
+**Tissue survival niche** — *Holds more plasma cells in the tissue at once.*  ⚠️ *renamed twice: see below*
 
-> A plasma cell lives only where neighbours hand it survival signals such as APRIL. Those niches are few, and a new cell has to displace an old one to take one.
+> A plasma cell lives only where the gut wall feeds it BAFF and APRIL. In people the longest-lived sit in that wall for a median of 22 years.
 
 
 ---

@@ -282,19 +282,56 @@ namespace ImmunologyTD.UI
             // NOT a lifespan row for the CELL: plasma cells have no
             // lifespan field, so one would have been inert on arrival.
             // Sprint 37 (literature pass): was "Eosinophil-supported
-            // niche". The 2014 Immunity result that eosinophils are
-            // required for intestinal IgA plasma cells FAILED TO REPLICATE
-            // once littermate controls were used (Singh 2019), and the
-            // originating lab's own follow-up concluded "not eosinophils,
-            // but specific bacteria determine mucosal IgA production"
-            // (Beller 2020) -- co-housing restored IgA in eosinophil-
-            // deficient mice. A region-specific eosinophil->APRIL role
-            // survives in human ileum (Sturm 2023), but the flat claim does
-            // not, so the cell type is out of the name. IL-6 is also out:
-            // it supports splenic plasma cells and circulating IgG, not IgA.
-            new Row("Stromal survival niche",
+            // niche". Chu 2014 (Immunity, doi:10.1016/j.immuni.2014.02.014)
+            // reported eosinophils are required for intestinal IgA plasma
+            // cells. It FAILED TO REPLICATE under littermate controls:
+            // "no differences in IgA production or IgA-expressing plasma
+            // cells between naive littermates in the small or large
+            // intestine" (Singh 2019, doi:10.1111/imm.13110). The
+            // originating group's own follow-up -- first-authored by
+            // Chu 2014's second author, same institute (DRFZ Berlin) --
+            // concluded "not eosinophils, but specific bacteria determine
+            // mucosal IgA production": the effect tracked an Anaeroplasma-
+            // enriched microbiota acting through Tfh TGF-beta
+            // (Beller 2020, doi:10.1002/eji.201948474). IL-6 is also out:
+            // it supports
+            // splenic plasma cells and circulating IgG, not IgA
+            // (Eslami 2024, doi:10.1073/pnas.2404309121).
+            //
+            // Sprint 38 (second pass, on this row alone): two more fixes.
+            // (1) "neighbours ... such as APRIL" was too narrow and too
+            // vague. For IgA specifically BOTH ligands are needed -- "to
+            // efficiently target plasma cells, in particular IgA-producing
+            // ones, dual inhibition of BAFF and APRIL is required"
+            // (Eslami 2024) -- and the best-evidenced gut source is the
+            // EPITHELIUM, not stroma: epithelial-specific EGFR deletion
+            // abolishes April induction and the lamina propria IgA plasma
+            // cell gain (Wang 2016, doi:10.1038/mi.2016.57; reviewed in
+            // Pracht 2023, doi:10.3389/fimmu.2023.1114348). So the name
+            // loses "Stromal" too -- it named the wrong tissue.
+            // (2) "a new cell has to displace an old one" is the contested
+            // claim, and the direct measurement goes the other way:
+            // time-stamping showed turnover is unaffected by altered
+            // plasma cell production, "arguing against competition for
+            // niches", with dynamics "governed by niche vacancy rather
+            // than displacement" (Robinson 2023, Immunity,
+            // doi:10.1016/j.immuni.2023.04.015). Park 2025 (Cell Reports,
+            // doi:10.1016/j.celrep.2025.116123) does argue for competition
+            // -- but in bone marrow clusters, not gut. Vacancy is also
+            // what MaxActiveChildren actually models, so the mechanic was
+            // right and only the sentence was wrong.
+            // The 22-year figure is human carbon-14 birth-dating of
+            // genomic DNA: CD45- gut plasma cells showed no replacement at
+            // a median age of 22 years, and rotavirus-specific clones sat
+            // entirely within those long-lived subsets (Landsverk 2017,
+            // doi:10.1084/jem.20161590). Mouse says clonal rather than
+            // cellular longevity -- recurrent clones continuously reseed
+            // the population (Simons 2025, Immunity,
+            // doi:10.1016/j.immuni.2025.11.005) -- so the number is
+            // flagged as human on purpose.
+            new Row("Tissue survival niche",
                     "Holds more plasma cells in the tissue at once.",
-                    "A plasma cell lives only where neighbours hand it survival signals such as APRIL. Those niches are few, and a new cell has to displace an old one to take one.",
+                    "A plasma cell lives only where the gut wall feeds it BAFF and APRIL. In people the longest-lived sit in that wall for a median of 22 years.",
                     "UnitLifecycleTuning.MaxActiveChildren 2 → +1/lvl", 40, 2),
         };
 

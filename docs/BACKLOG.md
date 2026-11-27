@@ -1487,16 +1487,18 @@ it only kills a cell that is already hurt (the comment says "kills
 outright"); and `ShopTuning` / `ShopLedger` headers still describe every
 row as a placeholder.
 
-### Sprint 37 added two more, found by the literature pass
+### Sprint 37 added two more, found by the literature pass; Sprint 38 a third
 
-Both are rows whose *biology* is wrong rather than rows whose code is
-wrong, so they belong here rather than in the copy fixes. Evidence and
-citations: `docs/LITERATURE_PASS.md`.
+All three are rows whose *biology* is wrong rather than rows whose code
+is wrong, so they belong here rather than in the copy fixes. Rows 8 and 9
+came from the Sprint 37 bulk pass; row 10 from the Sprint 38 pass on the
+plasma cell niche alone. Evidence and citations: `docs/LITERATURE_PASS.md`.
 
 | # | What the game does | What the literature says |
 |---|---|---|
 | 8 | **The macrophage has a kill budget.** "Sustained respiratory burst" = `KillLimit 5 → +2/lvl`, and the cell retires when it is spent. | **A macrophage is not consumed by eating.** Digesting a corpse metabolically *primes* it for the next round (corpse-derived arginine → putrescine → Rac1, Yurdagul *Cell Metab* 2020). Being used up after N kills is **neutrophil** behaviour, where the game already models it correctly. Suggested shape: a **cooldown** on the macrophage, keeping the kill count on the neutrophil. Balance change to a tuned curve — Director's call. |
 | 9 | **The NK tower has no cytotoxicity row**, so IL-15 trans-presentation — which is real, well documented, and specifically what a DC does to a resting NK cell — has nowhere true to live. | IL-15's documented payload is **cytotoxic arming**, not interferon. Sprint 37 renamed the row to *"IL-12 and IL-18 priming"* to match the field it writes (the IFN-γ aura rate), which resolved the false claim but left the IL-15 story unused. If the NK tower ever gets a fourth row, it is already written. |
+| 10 | **The plasma cell ceiling ignores the state of the wall.** `MaxActiveChildren` is a flat 2 (+1/lvl) however damaged the epithelium is. | **The epithelium is what feeds them.** Deleting EGFR specifically in intestinal epithelial cells abolishes both *April* induction and the lamina propria IgA⁺ plasma cell gain (Wang, *Mucosal Immunol* 2016); epithelial APRIL and BAFF production is the organising fact of the current reviews. The game already models wall damage and already has a ceiling — nothing connects them. Suggested shape: the plasma cell cap scales with intact wall, so losing tissue costs you antibody output on a delay. A second-order effect that would make wall damage *feel* systemic rather than local. Balance change to a tuned curve — Director's call. |
 
 **What Sprint 36 did about it:** made the *words* true wherever a true
 sentence existed (the two warnings, the NeutAb and IgA rung lines, the

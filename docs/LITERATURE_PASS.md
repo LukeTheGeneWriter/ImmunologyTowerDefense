@@ -13,6 +13,13 @@ The corrected sentences are live in the build and mirrored in
 `TEACHING_CONTENT.md`. This file is the evidence behind them — keep it
 when a teacher or a student asks "says who?".
 
+> **A second pass follows this one.** [Sprint 38](#sprint-38--the-niche-on-its-own)
+> took a single row — the IgA plasma cell survival niche — and checked it
+> on its own. It found **two more errors in a sentence Sprint 37 had just
+> corrected**, which is the main thing to know about the bulk pass: five
+> agents over 41 claims will catch the cell type and move on. Depth and
+> breadth are different jobs.
+
 ---
 
 ## The nine lines that were wrong
@@ -48,9 +55,15 @@ out as human biology, and the species contrast is more interesting anyway.
 **Was:** upgrade named *"Eosinophil-supported niche"*, mechanism *"A
 plasma cell survives only where its neighbours supply APRIL and IL-6."*
 
-**Now:** *"Stromal survival niche"* — *"A plasma cell lives only where
-neighbours hand it survival signals such as APRIL. Those niches are few,
-and a new cell has to displace an old one to take one."*
+**Now:** *"Tissue survival niche"* — *"A plasma cell lives only where the
+gut wall feeds it BAFF and APRIL. In people the longest-lived sit in that
+wall for a median of 22 years."*
+
+> ⚠️ The Sprint 37 replacement was *"Stromal survival niche"* — *"A plasma
+> cell lives only where neighbours hand it survival signals such as
+> APRIL. Those niches are few, and a new cell has to displace an old one
+> to take one."* **Sprint 38's dedicated pass on this one row retired that
+> too**, for two further errors. See [Sprint 38](#sprint-38--the-niche-on-its-own) below.
 
 The 2014 result (eosinophil-deficient mice have fewer IgA⁺ plasma cells,
 Chu/Berek, *Immunity*, [10.1016/j.immuni.2014.02.014](https://doi.org/10.1016/j.immuni.2014.02.014))
@@ -390,3 +403,149 @@ different agent in the same run. **No change made.**
 The lesson for the next pass: give the agent the surrounding context, not
 just the sentence, or it will misread the referent and confidently
 correct something true.
+
+---
+
+# Sprint 38 — the niche on its own
+
+**Run 2026-11-27, same day, one row.** The Director read the Sprint 37
+report and said the IgA niche needed a pass of its own, adding: *"it is
+fine to add or remove upgrades if we can't find evidence to support
+them."*
+
+**Verdict: the upgrade is KEPT, on evidence — and changed again.** The
+gut plasma cell survival niche is real, and better evidenced than when
+the row was written. But a dedicated pass found **two more errors and a
+third name**, both of them in the sentence Sprint 37 had just written.
+The bulk pass had corrected the cell type and stopped there.
+
+## What was right, and is now better evidenced
+
+A plasma cell really does depend on signals handed to it by the tissue it
+sits in, and really does die quickly once removed from that tissue. That
+is the whole premise of the upgrade and it holds.
+
+## Error 1 — "Stromal" named the wrong tissue
+
+The best-evidenced source of plasma cell survival signals *in the gut* is
+the **epithelium**, not the stroma. The hard genetics: deleting EGFR
+specifically in intestinal epithelial cells abolishes both the induction
+of *April* and the gain in lamina propria IgA⁺ plasma cells, while
+treating B cells directly does nothing (Wang, *Mucosal Immunol* 2016,
+[10.1038/mi.2016.57](https://doi.org/10.1038/mi.2016.57)). Epithelial
+APRIL and BAFF production is the organising fact of the current review
+literature (Pracht, *Front Immunol* 2023,
+[10.3389/fimmu.2023.1114348](https://doi.org/10.3389/fimmu.2023.1114348)).
+
+Fibroblasts and macrophages do contribute — a Col1a1⁺ PDPN⁺ fibroblast
+network is a major BAFF and CXCL12 source and holds plasma cells by
+CD44-dependent *contact*, synergising with macrophages — but the best
+source for that is an unpublished thesis (Renevey 2019, 0 citations), so
+it cannot carry a player-facing name on its own.
+
+**So "stromal" was a jargon word that was also wrong.** The replacement
+says "the gut wall", which is true, is what the student can see, and is
+the thing the game already draws.
+
+## Error 2 — APRIL alone was too narrow
+
+For IgA specifically, **both** ligands are load-bearing: *"to efficiently
+target plasma cells, in particular IgA-producing ones, dual inhibition of
+BAFF and APRIL is required"* (Eslami, *PNAS* 2024,
+[10.1073/pnas.2404309121](https://doi.org/10.1073/pnas.2404309121)).
+The same paper is the source for keeping IL-6 out: it supports mainly
+splenic plasmablasts and circulating IgG, **not IgA**.
+
+## Error 3 — "has to displace an old one" is the contested claim, and the measurement goes the other way
+
+This was the weakest sentence in the row, and it is a live controversy
+where the direct measurement disagrees with it.
+
+- **Against displacement:** time-stamping antibody-secreting cells with a
+  genetic reporter found turnover **unaffected by altered plasma cell
+  production**, *"arguing against competition for niches as a major
+  driver of turnover"*, with steady-state dynamics *"governed by niche
+  vacancy rather than displacement"* (Robinson, *Immunity* 2023,
+  [10.1016/j.immuni.2023.04.015](https://doi.org/10.1016/j.immuni.2023.04.015)).
+  Worth noting: the senior author is Tarlinton, who had reviewed the
+  displacement model sympathetically in 2020 — his own lab's measurement
+  went against it.
+- **For competition:** blocking APRIL and BAFF disrupts bone marrow
+  plasma cell clusters, and CD138 levels set competition between nascent
+  and mature plasma cells (Park, *Cell Reports* 2025,
+  [10.1016/j.celrep.2025.116123](https://doi.org/10.1016/j.celrep.2025.116123)).
+  **But that is bone marrow clusters, not gut.**
+
+Nothing supports displacement in the intestine.
+
+**The mechanic was right all along.** `MaxActiveChildren` is a ceiling on
+the standing population — a slot opens and the next cell fills it. That
+*is* the vacancy model. Sprint 37 wrote a sentence that described a
+fight the code never implemented.
+
+## The replacement's number, and why it names a species
+
+> *"A plasma cell lives only where the gut wall feeds it BAFF and APRIL.
+> In people the longest-lived sit in that wall for a median of 22 years."*
+
+The 22 years is **human carbon-14 birth-dating of genomic DNA**, which is
+about as direct as a lifespan measurement gets. Three plasma cell subsets
+were resolved in human small intestine; the CD45⁻ subset showed **no
+replacement** at a **median age of 22 years**, the CD45⁺ subset a median
+of 11, and **rotavirus-specific clones sat entirely within the long-lived
+CD19⁻ subsets** (Landsverk, *J Exp Med* 2017,
+[10.1084/jem.20161590](https://doi.org/10.1084/jem.20161590)). Gut
+plasma cells had been assumed short-lived before this.
+
+That last detail is a gift: this game has a rotavirus. The antibody that
+protects an adult against it is being made by cells that have been
+sitting in the gut wall since childhood.
+
+**"In people" is not decoration.** Mouse says the opposite about the
+*cell*: recurrent clones continuously reseed the gut plasma cell
+population, so it is **clonal rather than cellular longevity** that
+shapes homeostatic IgA (Simons, *Immunity*, December 2025,
+[10.1016/j.immuni.2025.11.005](https://doi.org/10.1016/j.immuni.2025.11.005)).
+The harness asserts the species marker is present for exactly this
+reason — this is the ninth time in two sprints that a mouse-versus-human
+split has been the thing that made a sentence false.
+
+## The eosinophil retirement, re-checked from primaries
+
+Sprint 37 took this from agent reports. Checked directly this time, it
+holds, and the detail is sharper than I had it:
+
+- **Original:** Chu, *Immunity* 2014,
+  [10.1016/j.immuni.2014.02.014](https://doi.org/10.1016/j.immuni.2014.02.014)
+  — ΔdblGATA-1 and PHIL mice, fewer IgA⁺ plasma cells.
+- **Replication failure:** Singh, *Immunology* 2019,
+  [10.1111/imm.13110](https://doi.org/10.1111/imm.13110) — littermate
+  controls, *"no differences in IgA production or IgA-expressing plasma
+  cells between naive littermates in the small or large intestine."*
+- **The originating group's own retraction of the mechanism:** Beller,
+  *Eur J Immunol* 2020,
+  [10.1002/eji.201948474](https://doi.org/10.1002/eji.201948474) — *"not
+  eosinophils, but specific bacteria determine mucosal IgA production."*
+  **Beller is Chu 2014's second author**, same institute (DRFZ Berlin).
+  *Anaeroplasma*-enriched microbiota, acting through Tfh TGF-β, was
+  sufficient when transferred.
+- **Commentary:** Eberl & Vieira, *Eur J Immunol* 2020,
+  [10.1002/eji.202048615](https://doi.org/10.1002/eji.202048615) —
+  *"eosinophils are not required to maintain IgA-producing plasma cells
+  in the intestine, contrary to earlier reports."*
+
+## One mechanic-level finding, logged not built
+
+The epithelium feeding the plasma cells means **damage to the wall should
+lower the plasma cell ceiling.** The game already models wall damage and
+already has a ceiling; nothing connects them. That is a Director
+decision about a tuned curve, so it is `BACKLOG.md` row 10, not a change.
+
+## A note on my own citations
+
+Four of the five DOIs I typed into the code comment from memory before
+checking were **wrong** — Chu, Wang, Robinson and Park. All four were
+caught by resolving every one against PubMed before committing, which is
+the standing rule in this project for exactly this reason. The numbers
+above are resolved. If you are extending this file, resolve yours too;
+a plausible DOI is not a DOI.

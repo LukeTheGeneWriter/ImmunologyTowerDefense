@@ -1909,6 +1909,61 @@ needs a component's `Awake()`-built state should either call an explicit
 init method directly or use a lazy-init guard like `PrefabPool.EnsurePool()`
 now does, not assume `AddComponent` alone is enough.
 
+## Sprint 38 — the niche got a pass of its own, and the fresh sentence was wrong too
+
+The Director read the Sprint 37 report and asked for one row — the IgA
+plasma cell survival niche — to be checked on its own, adding that an
+upgrade may be **removed** if the evidence will not carry it.
+
+**It was kept, on evidence, and changed again.** The niche is real and
+better evidenced than when the row was written. But the pass found **two
+further errors in the sentence Sprint 37 had written hours earlier**,
+plus a third wrong name:
+
+- **`Stromal` named the wrong tissue.** The best-evidenced gut source of
+  plasma cell survival signals is the **epithelium** — epithelial-specific
+  EGFR deletion abolishes *April* induction and the lamina propria IgA⁺
+  plasma cell gain (Wang 2016). Renamed **`Tissue survival niche`**.
+- **APRIL alone was too narrow.** For IgA, dual BAFF **and** APRIL
+  inhibition is what it takes to remove the cells (Eslami 2024), so both
+  belong in the sentence.
+- **"has to displace an old one" is the losing side of a live
+  controversy.** Time-stamping found turnover unaffected by altered
+  plasma cell production, *"governed by niche vacancy rather than
+  displacement"* (Robinson 2023). Competition evidence exists but is
+  bone marrow, not gut (Park 2025).
+
+**The mechanic was right all along.** `MaxActiveChildren` is a ceiling on
+the standing population — a slot opens, the next cell fills it. That *is*
+the vacancy model. Sprint 37 had written a sentence describing a fight
+the code never implemented.
+
+The replacement carries a measured human number — CD45⁻ gut plasma cells
+show no replacement at a **median age of 22 years** by carbon-14
+birth-dating, with rotavirus-specific clones entirely inside the
+long-lived subsets (Landsverk 2017) — and marks it as human on purpose,
+because mouse reports clonal rather than cellular longevity (Simons,
+*Immunity*, Dec 2025).
+
+**`Sprint38Verification`: 13 checks.** One Sprint 37 check was
+**narrowed, not edited to pass**: it had asserted the new name contained
+`"Stromal"`, which owned no decision once `Stromal` itself was retired.
+Sprint 37 keeps the decision it owns (no eosinophil in the name);
+Sprint 38 owns the new name.
+
+**Suite: 29 methods, 1,185 checks, all green** (was 28 / 1,172).
+
+Also logged, not built: **`BACKLOG.md` row 10** — the epithelium feeds
+the plasma cells, so wall damage should lower the plasma cell ceiling.
+The game models both and connects neither.
+
+**Method note worth keeping:** a swarm catches the wrong cell type and
+moves on. It will not notice that its own replacement names the wrong
+tissue. After a bulk pass, the rows the bulk pass *changed* are the ones
+nobody has checked.
+
+---
+
 ## Sprint 37 — the literature pass Sprint 36 owed
 
 **Suite: 28 methods, 1,172 checks, all green** (was 27 / 1,146).

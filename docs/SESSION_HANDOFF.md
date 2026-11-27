@@ -1,4 +1,4 @@
-# Session Handoff — 2026-11-27 (after Sprint 37)
+# Session Handoff — 2026-11-27 (after Sprint 38)
 
 A checkpoint written by the head session. **This is a living file:
 overwrite it at the next checkpoint rather than accumulating dated
@@ -14,9 +14,9 @@ win.
 tools/serve_webgl.py        # -> http://localhost:8000 (8001 if his uvicorn holds 8000)
 ```
 
-**Nothing built in Sprints 36-37 has been seen running by a human**, and
+**Nothing built in Sprints 36-38 has been seen running by a human**, and
 the harness explicitly cannot help: batchmode runs no layout pass, so
-nothing in 1,172 checks can tell legible from illegible.
+nothing in 1,185 checks can tell legible from illegible.
 
 **What to ask him:**
 
@@ -48,9 +48,11 @@ not yet. Round messages are still untouched, waiting for it.
 citations. Three items in it are his call, not copy edits:
 
 1. **Two upgrade names changed**, because the old name was the false
-   part: `Eosinophil-supported niche` -> `Stromal survival niche`, and
-   `IL-15 priming` -> `IL-12 and IL-18 priming`. A rename is player-
-   facing; he may prefer a different word.
+   part: `Eosinophil-supported niche` -> `Tissue survival niche` (via
+   `Stromal survival niche`, which Sprint 38's dedicated pass also
+   retired - "stromal" named the wrong tissue, the gut source is the
+   epithelium), and `IL-15 priming` -> `IL-12 and IL-18 priming`. A
+   rename is player-facing; he may prefer a different word.
 2. **`BACKLOG.md` row 8: the macrophage kill-budget is biologically
    inverted.** A macrophage is not used up by eating - digesting a corpse
    primes it. Suggested shape is a cooldown instead of a kill count. It
@@ -146,6 +148,21 @@ Full detail in `BACKLOG.md` → "Open after Sprint 36".
 
 ## Traps worth carrying forward
 
+- **A bulk fact-check does not check its own corrections.** Sprint 38
+  took one row that Sprint 37 had just fixed and found **two more errors
+  in the replacement sentence**, plus a third wrong name. Five agents
+  across 41 claims caught the wrong cell type and moved on; nobody looked
+  at whether the new wording named the right tissue or picked the right
+  side of a live controversy. **After a swarm, the rows the swarm changed
+  are the ones no one has checked.** Breadth and depth are separate jobs.
+- **Resolve every DOI against PubMed, including one you typed a minute
+  ago.** Four of five DOIs written from memory into a code comment this
+  sprint were wrong. The project rule caught all four. It is not
+  ceremony.
+- **"Remove it if the evidence isn't there" is real permission, and the
+  answer is still usually keep-and-fix.** He said that about the IgA
+  niche; the niche turned out to be better evidenced than the sentence
+  describing it. Say which way it went, explicitly, either way.
 - **A green harness is not a true sentence - and now there is one that
   checks a sentence.** `Sprint37Verification` holds a blocklist of 17
   retired claims and asserts each is absent from every teaching surface.
