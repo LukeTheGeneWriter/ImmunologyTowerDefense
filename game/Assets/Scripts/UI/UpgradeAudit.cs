@@ -23,11 +23,25 @@ namespace ImmunologyTD.UI
             public readonly string Name;
             public readonly int Cap;
             public readonly int Price;
+            /// <summary>Sprint 36: the player-facing effect and the
+            /// mechanism line behind it, so a harness can check every row
+            /// teaches something and that the two are not the same sentence.</summary>
+            public readonly string Effect, Mechanism;
 
-            public RowInfo(string name, int cap, int price)
+            public RowInfo(string name, int cap, int price, string effect = null, string mechanism = null)
             {
-                Name = name; Cap = cap; Price = price;
+                Name = name; Cap = cap; Price = price; Effect = effect; Mechanism = mechanism;
             }
+        }
+
+        /// <summary>Sprint 36: the body-shop rows, same shape, so the
+        /// teaching text on both surfaces is audited by one harness.</summary>
+        public static RowInfo[] ShopRows()
+        {
+            var list = new System.Collections.Generic.List<RowInfo>();
+            foreach (var (name, effect, why) in ShopView.TeachingText())
+                list.Add(new RowInfo(name, 0, 0, effect, why));
+            return list.ToArray();
         }
 
         public static int RowCountFor(UnitKind kind) =>
@@ -38,7 +52,7 @@ namespace ImmunologyTD.UI
             var rows = ProgenitorUpgradeCatalog.RowsFor(kind);
             var outRows = new RowInfo[rows.Length];
             for (int i = 0; i < rows.Length; i++)
-                outRows[i] = new RowInfo(rows[i].Name, rows[i].Cap, rows[i].BasePrice);
+                outRows[i] = new RowInfo(rows[i].Name, rows[i].Cap, rows[i].BasePrice, rows[i].Effect, rows[i].Mechanism);
             return outRows;
         }
     }

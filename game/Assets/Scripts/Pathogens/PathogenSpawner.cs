@@ -304,8 +304,16 @@ namespace ImmunologyTD.Pathogens
 
             var go = pool.Get();
             var daughter = go.GetComponent<PathogenAgent>();
+            // Sprint 36 fix: this passed only `classOverride: parent.Class`,
+            // and a bare class resolves to the GENERIC species -- so every
+            // daughter of Vibrio cholerae or A/E E. coli born on the wall
+            // was a plain "Gut bacterium": no toxin, no inflammation
+            // appetite, the wrong sprite, and the wrong antigen on the
+            // debris it eventually left. Knowledge is per species, so a
+            // round of cholera mostly taught the player about something
+            // else. Found by the code audit behind the pathogen profiles.
             daughter.Initialize(board, tissueGrid, gutWall, tally, OnPathogenExit, RequestSpawnNear,
-                                classOverride: parent.Class);
+                                classOverride: parent.Class, speciesOverride: parent.Species);
             live.Add(daughter);
 
             float offset = Random.Range(0.04f, 0.10f) * (Random.value < 0.5f ? -1f : 1f);

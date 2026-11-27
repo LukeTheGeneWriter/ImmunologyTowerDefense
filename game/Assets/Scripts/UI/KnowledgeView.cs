@@ -14,8 +14,35 @@ namespace ImmunologyTD.UI
     /// knowledge is made: one card per species with its icon (the pathogen's
     /// own sprite and colour), its knowledge %, and a ladder bar -- six
     /// rung pips at their thresholds, the next one pulsing, and the 90%
-    /// capstone star. Click a card to expand the full ladder above the
-    /// strip (Esc, a second click, or a round starting closes it).
+    /// capstone star. Click a card to open that pathogen's PROFILE above
+    /// the strip (Esc, a second click, a click anywhere else, its own
+    /// close button, or a round starting closes it).
+    ///
+    /// ## Sprint 36: the card opens a profile, not the ladder
+    ///
+    /// Director, after the Sprint 35 playtest (2026-11-27): "each time we
+    /// click a pathogen, it gives us the same scale for knowledge rewards.
+    /// Let's have a pathogen profile there instead." He was right about
+    /// the defect: six cards opened six copies of one table, differing only
+    /// in which rows were ticked. What a card can say that nothing else on
+    /// screen can is what THIS organism does and what answers it.
+    ///
+    /// **It unlocks as you learn (his choice of three).** On first meeting:
+    /// what it is, its strategy, and the one thing that will not work
+    /// (the debut card's negative, kept where it can be re-read). The
+    /// "what works" lines are revealed as that species' knowledge rises --
+    /// the immune system literally learns its enemy, and §4.3's rule
+    /// survives: the debut still does not hand over the answer.
+    ///
+    /// A revealed line stays revealed if knowledge later falls (the view
+    /// keeps the best figure it has seen). Un-teaching the player a fact
+    /// they have already read would be a lie about what they know.
+    ///
+    /// The ladder is not gone, it is compressed: one row of five chips at
+    /// the foot of the profile, showing this species' state on each rung,
+    /// and the description of a rung now appears on the unlock ribbon at
+    /// the moment it is earned -- once, when it matters, instead of on
+    /// every click.
     ///
     /// ## Sprint 35: it scrolls, and it is ordered by what you have met
     ///
@@ -112,13 +139,17 @@ namespace ImmunologyTD.UI
                 case KnowledgeCapability.CytotoxicTCells:
                     return ("Cytotoxic T cells", "Kill an infected cell cleanly: no collateral.");
                 case KnowledgeCapability.NeutralizingAntibodies:
-                    return ("Neutralising antibodies", "A known pathogen sticks to the gut wall less.");
+                    // Sprint 36: was "A known pathogen sticks to the gut wall
+                    // less". The adhesion roll has no knowledge term; what
+                    // this rung switches on is the B cell's antibody
+                    // against this species, in the tissue.
+                    return ("Neutralising antibodies", "Your B cells' antibody now coats it in the tissue: slower, weaker, easier to kill.");
                 case KnowledgeCapability.MemoryTCells:
                     return ("Memory T cells", "A burst of killer T cells when it returns.");
                 case KnowledgeCapability.FcReceptor:
                     return ("Fc receptor", "Antibodies tag it for your innate cells.");
                 case KnowledgeCapability.SecretoryIgA:
-                    return ("Secretory IgA", "Antibody in the lumen, before it can land.");
+                    return ("Secretory IgA", "Antibody at the gut wall: coated pathogens clump together and are swept away.");
                 default:
                     return (c.ToString(), "");
             }
@@ -149,8 +180,15 @@ namespace ImmunologyTD.UI
             bool needsInfectedCell =
                 c == KnowledgeCapability.CytotoxicTCells || c == KnowledgeCapability.MemoryTCells;
             if (!needsInfectedCell) return true;
-            return !ImmunologyTD.Pathogens.SpeciesRoster
-                .Get((ImmunologyTD.Pathogens.PathogenSpecies)species).NeverEntersCells;
+            // Sprint 36: this asked only the NeverEntersCells flag, which is
+            // set on Vibrio alone -- but NO large bacterium ever infects a
+            // cell (only viruses and intracellular bacteria call TryInfect),
+            // so the two rungs were equally inert against the generic gut
+            // bacterium and A/E E. coli while the UI said otherwise.
+            var profile = ImmunologyTD.Pathogens.SpeciesRoster
+                .Get((ImmunologyTD.Pathogens.PathogenSpecies)species);
+            return !profile.NeverEntersCells
+                   && profile.Class != ImmunologyTD.Pathogens.PathogenClass.LargeBacterium;
         }
         private const string CapstoneName = "Specific sensing (capstone)";
         private const string CapstoneEffect = "Coated pathogens become beacons: search is solved.";
@@ -169,6 +207,7 @@ namespace ImmunologyTD.UI
             public VisualElement[] Pips = new VisualElement[KnowledgeLadder.Rungs.Length];
             public float Shown, Target;
             public int LastPctInt = -1, LastUnlocked = -1, NextRung = -2;
+            public int LastMet = -1, LastTargetInt = -1;
             public float NumPop = -1f, Flash = -1f;
             public float[] PipBurst = new float[KnowledgeLadder.Rungs.Length];
         }
@@ -194,9 +233,21 @@ namespace ImmunologyTD.UI
         private readonly Token[] tokens = new Token[TokenPool];
         private readonly VisualElement floatLayer;
         private readonly VisualElement expanded;
-        private readonly Label expandedTitle;
-        private readonly (VisualElement row, VisualElement pip, Label pill)[] expandedRows =
-            new (VisualElement, VisualElement, Label)[KnowledgeLadder.Rungs.Length + 1];
+
+        // -- Sprint 36: the profile ---------------------------------------
+        private const int MaxCounters = ImmunologyTD.Pathogens.SpeciesRoster.MaxCounters;
+        private readonly VisualElement profilePortrait, profileBody;
+        private readonly Label profileTitle, profileKind, profileStrategy, profileWarning, profileUnmet;
+        private readonly (VisualElement row, VisualElement pip, Label title, Label why)[] counterRows =
+            new (VisualElement, VisualElement, Label, Label)[MaxCounters];
+        private readonly (VisualElement chip, Label name, Label state)[] rungChips =
+            new (VisualElement, Label, Label)[KnowledgeLadder.Rungs.Length];
+        /// <summary>The most each species has ever been known this run:
+        /// what a "what works" line is revealed against, so it cannot be
+        /// un-revealed by a later loss.</summary>
+        private readonly float[] bestKnown = new float[ImmunologyTD.Pathogens.SpeciesRoster.Count];
+        private int profileBuiltFor = -1;
+        private readonly Label ribbonEffect;
         private readonly VisualElement ribbon;
         private readonly VisualElement ribbonStripe;
         private readonly Label ribbonTop, ribbonName;
@@ -291,17 +342,77 @@ namespace ImmunologyTD.UI
 
             ReorderStrip();
 
-            // Expanded ladder: above the strip.
-            expanded = UiTheme.Card(10);
+            // Sprint 36: the pathogen profile, above the strip.
+            expanded = UiTheme.Card(12);
+            expanded.name = UiNames.Profile;
             expanded.style.position = Position.Absolute;
             expanded.style.left = 0;
             expanded.style.bottom = Length.Percent(100);
             expanded.style.marginBottom = 8;
-            expanded.style.width = 470;
-            expandedTitle = UiTheme.Text("", 14, UiTheme.Ink, Weight.Black);
-            expandedTitle.style.marginBottom = 6;
-            expanded.Add(expandedTitle);
-            for (int i = 0; i < expandedRows.Length; i++) expandedRows[i] = BuildExpandedRow(i);
+            expanded.style.width = 540;
+
+            var head = new VisualElement();
+            head.style.flexDirection = FlexDirection.Row;
+            head.style.alignItems = Align.Center;
+            profilePortrait = new VisualElement();
+            profilePortrait.name = "pathogen-profile-portrait";
+            profilePortrait.style.width = 68; profilePortrait.style.height = 68;
+            profilePortrait.style.flexShrink = 0;
+            profilePortrait.style.backgroundColor = UiTheme.PortraitBg;
+            UiTheme.SetBorderWidth(profilePortrait, 2);
+            UiTheme.SetBorderColor(profilePortrait, UiTheme.Edge);
+            UiTheme.SetRadius(profilePortrait, 34);
+            profilePortrait.style.alignItems = Align.Center;
+            profilePortrait.style.justifyContent = Justify.Center;
+            head.Add(profilePortrait);
+            var headText = new VisualElement();
+            headText.style.flexGrow = 1; headText.style.flexShrink = 1;
+            headText.style.marginLeft = 10;
+            profileTitle = UiTheme.Text("", 20, UiTheme.Ink, Weight.Black);
+            profileTitle.name = UiNames.ProfileTitle;
+            profileKind = UiTheme.Text("", 12, UiTheme.InkDim, Weight.Bold);
+            profileKind.name = UiNames.ProfileKind;
+            profileKind.style.whiteSpace = WhiteSpace.Normal;
+            headText.Add(profileTitle); headText.Add(profileKind);
+            head.Add(headText);
+            var close = UiTheme.IconButton(SpriteShapes.IconClose, CloseExpanded);
+            close.style.alignSelf = Align.FlexStart;
+            head.Add(close);
+            expanded.Add(head);
+
+            profileUnmet = UiTheme.Text(
+                "You have not met this one yet. Its profile opens the first time it arrives on the board.",
+                13, UiTheme.InkDim);
+            profileUnmet.name = UiNames.ProfileUnmet;
+            profileUnmet.style.whiteSpace = WhiteSpace.Normal;
+            profileUnmet.style.marginTop = 10;
+            expanded.Add(profileUnmet);
+
+            profileBody = new VisualElement();
+            expanded.Add(profileBody);
+
+            profileBody.Add(SectionHeading("Its strategy"));
+            profileStrategy = UiTheme.Text("", 13, UiTheme.Ink);
+            profileStrategy.name = UiNames.ProfileStrategy;
+            profileStrategy.style.whiteSpace = WhiteSpace.Normal;
+            profileBody.Add(profileStrategy);
+
+            profileBody.Add(SectionHeading("What works against it"));
+            for (int i = 0; i < MaxCounters; i++) counterRows[i] = BuildCounterRow(i);
+
+            profileBody.Add(SectionHeading("What will not"));
+            profileWarning = UiTheme.Text("", 13, UiTheme.Bad, Weight.Bold);
+            profileWarning.name = UiNames.ProfileWarning;
+            profileWarning.style.whiteSpace = WhiteSpace.Normal;
+            profileBody.Add(profileWarning);
+
+            profileBody.Add(SectionHeading("What you have learned to do to it"));
+            var chipRow = new VisualElement();
+            chipRow.style.flexDirection = FlexDirection.Row;
+            chipRow.style.justifyContent = Justify.SpaceBetween;
+            profileBody.Add(chipRow);
+            for (int i = 0; i < rungChips.Length; i++) rungChips[i] = BuildRungChip(chipRow, i);
+
             Root.Add(expanded);
             UiTheme.Show(expanded, false);
 
@@ -311,7 +422,7 @@ namespace ImmunologyTD.UI
             ribbon.style.left = 0;
             ribbon.style.bottom = Length.Percent(100);
             ribbon.style.marginBottom = 8;
-            ribbon.style.width = 420;
+            ribbon.style.width = 470;
             ribbon.style.flexDirection = FlexDirection.Row;
             ribbon.style.alignItems = Align.Center;
             ribbon.pickingMode = PickingMode.Ignore;
@@ -327,7 +438,12 @@ namespace ImmunologyTD.UI
             rt.style.flexGrow = 1;
             ribbonTop = UiTheme.Text("", 11, UiTheme.InkDim, Weight.Black, upper: true);
             ribbonName = UiTheme.Text("", 17, UiTheme.Ink, Weight.Black);
-            rt.Add(ribbonTop); rt.Add(ribbonName);
+            // Sprint 36: what the rung DOES, said once at the moment it is
+            // earned. It used to live in the expanded ladder, repeated
+            // under every species card.
+            ribbonEffect = UiTheme.Text("", 12, UiTheme.InkDim);
+            ribbonEffect.style.whiteSpace = WhiteSpace.Normal;
+            rt.Add(ribbonTop); rt.Add(ribbonName); rt.Add(ribbonEffect);
             ribbon.Add(rt);
             ribbonPlanned = UiTheme.PlannedPill("Planned: no effect yet", 9);
             ribbonPlanned.style.marginRight = 6;
@@ -499,43 +615,63 @@ namespace ImmunologyTD.UI
             return c;
         }
 
-        private (VisualElement, VisualElement, Label) BuildExpandedRow(int i)
+        private static Label SectionHeading(string text)
         {
-            bool capstone = i >= KnowledgeLadder.Rungs.Length;
+            var l = UiTheme.Text(text, 10, UiTheme.InkDim, Weight.Black, upper: true);
+            l.style.marginTop = 10;
+            l.style.marginBottom = 3;
+            return l;
+        }
+
+        private (VisualElement, VisualElement, Label, Label) BuildCounterRow(int i)
+        {
             var row = new VisualElement();
+            row.name = UiNames.ProfileCounter(i);
             row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            row.style.height = 44;
+            row.style.alignItems = Align.FlexStart;
+            row.style.marginBottom = 5;
             var pip = new VisualElement();
-            pip.style.width = 16; pip.style.height = 16;
+            pip.style.width = 14; pip.style.height = 14;
             pip.style.flexShrink = 0;
+            pip.style.marginTop = 2;
             UiTheme.SetBorderWidth(pip, 2);
             UiTheme.SetBorderColor(pip, UiTheme.Edge);
-            UiTheme.SetRadius(pip, 8);
-            pip.style.backgroundColor = UiTheme.TileFill;
+            UiTheme.SetRadius(pip, 7);
             row.Add(pip);
-            float th = capstone ? KnowledgeLadder.CapstonePercent : KnowledgeLadder.Rungs[i].ThresholdPercent;
-            var pct = UiTheme.Text(Mathf.RoundToInt(th) + "%", 13, UiTheme.InkDim, Weight.Black);
-            pct.style.width = 40; pct.style.marginLeft = 8;
-            row.Add(pct);
             var text = new VisualElement();
             text.style.flexGrow = 1; text.style.flexShrink = 1;
-            var info = capstone ? (CapstoneName, CapstoneEffect) : RungInfoFor(KnowledgeLadder.Rungs[i].Capability);
-            text.Add(UiTheme.Text(info.Item1, 13, UiTheme.Ink, Weight.Black));
-            var eff = UiTheme.Text(info.Item2, 11, UiTheme.InkDim);
-            eff.style.whiteSpace = WhiteSpace.Normal;
-            text.Add(eff);
+            text.style.marginLeft = 8;
+            var title = UiTheme.Text("", 13, UiTheme.Ink, Weight.Black);
+            title.style.whiteSpace = WhiteSpace.Normal;
+            var why = UiTheme.Text("", 12, UiTheme.InkDim);
+            why.style.whiteSpace = WhiteSpace.Normal;
+            text.Add(title); text.Add(why);
             row.Add(text);
-            var pill = UiTheme.Text("", 9, UiTheme.Ink, Weight.Black, upper: true);
-            pill.style.paddingLeft = pill.style.paddingRight = 6;
-            pill.style.paddingTop = pill.style.paddingBottom = 2;
-            UiTheme.SetBorderWidth(pill, 2);
-            UiTheme.SetBorderColor(pill, UiTheme.Edge);
-            UiTheme.SetRadius(pill, 7);
-            pill.style.marginLeft = 6;
-            row.Add(pill);
-            expanded.Add(row);
-            return (row, pip, pill);
+            profileBody.Add(row);
+            return (row, pip, title, why);
+        }
+
+        /// <summary>One rung of the ladder as a chip: its name, and what
+        /// state THIS species is in on it. Five of these in a row is the
+        /// whole of what the expanded ladder used to take a card to say.</summary>
+        private (VisualElement, Label, Label) BuildRungChip(VisualElement host, int i)
+        {
+            var chip = new VisualElement();
+            chip.style.width = 98;
+            chip.style.paddingTop = chip.style.paddingBottom = 3;
+            chip.style.paddingLeft = chip.style.paddingRight = 3;
+            chip.style.alignItems = Align.Center;
+            UiTheme.SetBorderWidth(chip, 2);
+            UiTheme.SetBorderColor(chip, UiTheme.Edge);
+            UiTheme.SetRadius(chip, 8);
+            var name = UiTheme.Text(RungInfoFor(KnowledgeLadder.Rungs[i].Capability).name, 10, UiTheme.Ink, Weight.Black);
+            name.style.whiteSpace = WhiteSpace.Normal;
+            name.style.unityTextAlign = TextAnchor.MiddleCenter;
+            var state = UiTheme.Text("", 9, UiTheme.InkDim, Weight.Black, upper: true);
+            state.style.unityTextAlign = TextAnchor.MiddleCenter;
+            chip.Add(name); chip.Add(state);
+            host.Add(chip);
+            return (chip, name, state);
         }
 
         private VisualElement BuildFade(bool mirrored)
@@ -682,6 +818,19 @@ namespace ImmunologyTD.UI
             if (expandedSpecies >= 0) RefreshExpanded();
         }
 
+        /// <summary>Opens one species' profile (no toggle). For the
+        /// harness, which cannot synthesise a ClickEvent headlessly.</summary>
+        public void OpenProfile(int species)
+        {
+            if (species < 0 || species >= SpeciesCount) return;
+            expandedSpecies = species;
+            UiTheme.Show(expanded, true);
+            RefreshExpanded();
+        }
+
+        public bool IsExpanded => expandedSpecies >= 0;
+        public int ExpandedSpecies => expandedSpecies;
+
         public void CloseExpanded()
         {
             expandedSpecies = -1;
@@ -692,52 +841,102 @@ namespace ImmunologyTD.UI
         {
             int s = expandedSpecies;
             if (s < 0) return;
-            float pct = cards[s].Target;
-            expandedTitle.text = $"{NameOf(s)}  ·  {PctText[Mathf.Clamp(Mathf.FloorToInt(pct), 0, 100)]} known";
+            var species = (ImmunologyTD.Pathogens.PathogenSpecies)s;
+            var info = ImmunologyTD.Pathogens.SpeciesRoster.Get(species);
+            bool met = ImmunologyTD.Pathogens.SpeciesSightings.HasSeen(species);
+            // The LEDGER, not the card. The card's number waits for its
+            // "+8%" token to land before it moves; what the player's immune
+            // system knows changed the moment the match happened, and a
+            // profile is a statement about what is known.
+            float pct = ledger != null ? ledger.Get(species) : cards[s].Target;
+            if (pct > bestKnown[s]) bestKnown[s] = pct;
+
+            if (profileBuiltFor != s)
+            {
+                // Only when the species changes: this allocates.
+                profilePortrait.Clear();
+                profilePortrait.Add(SpeciesIcon(s, 56));
+                profileBuiltFor = s;
+            }
+
+            profileTitle.text = NameOf(s);
+            UiTheme.Show(profileBody, met);
+            UiTheme.Show(profileUnmet, !met);
+            if (!met)
+            {
+                profileKind.text = "Not met yet";
+                return;
+            }
+
+            profileKind.text = $"{info.Kind}  ·  {PctText[Mathf.Clamp(Mathf.FloorToInt(pct), 0, 100)]} known";
+            profileStrategy.text = info.Strategy ?? "";
+            profileWarning.text = info.Warning ?? "";
+
+            var counters = info.Counters;
+            int n = counters != null ? counters.Length : 0;
+            for (int i = 0; i < MaxCounters; i++)
+            {
+                var (row, pip, title, why) = counterRows[i];
+                if (i >= n) { UiTheme.Show(row, false); continue; }
+                UiTheme.Show(row, true);
+                bool revealed = bestKnown[s] >= counters[i].RevealPercent;
+                if (revealed)
+                {
+                    title.text = counters[i].Title;
+                    why.text = counters[i].Why;
+                    pip.style.backgroundColor = SpeciesColor(s);
+                    row.style.opacity = 1f;
+                }
+                else
+                {
+                    // Says there IS an answer and what earns it -- never
+                    // what it is.
+                    title.text = "Not learned yet";
+                    why.text = $"Your immune system works this out at {Mathf.RoundToInt(counters[i].RevealPercent)}% knowledge of this pathogen.";
+                    pip.style.backgroundColor = UiTheme.TileFill;
+                    row.style.opacity = 0.6f;
+                }
+            }
+
             var rungs = KnowledgeLadder.Rungs;
             int next = NextRungIndex(pct);
-            for (int i = 0; i < expandedRows.Length; i++)
+            for (int i = 0; i < rungChips.Length; i++)
             {
-                var (row, pip, pill) = expandedRows[i];
-                bool capstone = i >= rungs.Length;
-                float th = capstone ? KnowledgeLadder.CapstonePercent : rungs[i].ThresholdPercent;
-                bool reached = pct >= th;
-                bool built = !capstone && rungs[i].Built;
-                bool isNext = (!capstone && i == next) || (capstone && next < 0 && !reached);
+                var (chip, name, state) = rungChips[i];
+                bool reached = pct >= rungs[i].ThresholdPercent;
+                chip.style.backgroundImage = StyleKeyword.None;
+                chip.style.backgroundColor = UiTheme.TileFill;
+                name.style.color = UiTheme.Ink;
+                state.style.color = UiTheme.InkDim;
+                UiTheme.SetBorderColor(chip, UiTheme.Edge);
+                chip.style.opacity = 1f;
 
-                pip.style.backgroundImage = StyleKeyword.None;
-                pip.style.backgroundColor = reached && built ? SpeciesColor(s) : UiTheme.TileFill;
-                if (reached && !built) UiTheme.ApplyHatch(pip, 6f);
-
-                pill.style.backgroundImage = StyleKeyword.None;
-                if (!capstone && !RungApplies(rungs[i].Capability, s))
+                if (!RungApplies(rungs[i].Capability, s))
                 {
                     // Not "locked" and not "planned": there is nothing here
                     // for this organism to be used ON.
-                    pill.text = "NO EFFECT ON THIS ONE";
-                    pill.style.backgroundColor = UiTheme.ChipDim;
-                    pill.style.color = UiTheme.Ink;
-                    UiTheme.Show(pill, true);
-                    row.style.opacity = 0.45f;
-                    continue;
+                    state.text = "no effect here";
+                    chip.style.backgroundColor = UiTheme.ChipDim;
+                    chip.style.opacity = 0.55f;
                 }
-                if (reached)
+                else if (reached && rungs[i].Built)
                 {
-                    pill.text = built ? "LEARNED" : "LEARNED · PLANNED";
-                    pill.style.backgroundColor = UiTheme.TileFill;
-                    pill.style.color = UiTheme.Ink;
-                    if (!built) UiTheme.ApplyHatch(pill, 8f);
-                    UiTheme.Show(pill, true);
+                    state.text = "learned";
+                    chip.style.backgroundColor = SpeciesColor(s);
+                    name.style.color = Color.white;
+                    state.style.color = Color.white;
                 }
-                else if (isNext)
+                else if (reached)
                 {
-                    pill.text = "NEXT";
-                    pill.style.backgroundColor = SpeciesColor(s);
-                    pill.style.color = Color.white;
-                    UiTheme.Show(pill, true);
+                    state.text = "learned · planned";
+                    UiTheme.ApplyHatch(chip, 8f);
                 }
-                else UiTheme.Show(pill, false);
-                row.style.opacity = reached || isNext ? 1f : 0.6f;
+                else
+                {
+                    state.text = "at " + PctText[Mathf.RoundToInt(rungs[i].ThresholdPercent)];
+                    if (i == next) UiTheme.SetBorderColor(chip, SpeciesColor(s));
+                    else chip.style.opacity = 0.7f;
+                }
             }
         }
 
@@ -862,6 +1061,23 @@ namespace ImmunologyTD.UI
             bool met = ImmunologyTD.Pathogens.SpeciesSightings.HasSeen(
                 (ImmunologyTD.Pathogens.PathogenSpecies)s);
             c.Root.style.opacity = met ? 1f : 0.55f;
+            if ((met ? 1 : 0) != c.LastMet)
+            {
+                c.LastMet = met ? 1 : 0;
+                // An open profile of a species that has just arrived for
+                // the first time must stop saying "not met yet".
+                if (expandedSpecies == s) RefreshExpanded();
+            }
+            // The profile reads the ledger (see RefreshExpanded), so it
+            // refreshes when the ledger's whole-number value moves.
+            float known = ledger.Get((ImmunologyTD.Pathogens.PathogenSpecies)s);
+            int ti = Mathf.FloorToInt(known);
+            if (ti != c.LastTargetInt)
+            {
+                c.LastTargetInt = ti;
+                if (known > bestKnown[s]) bestKnown[s] = known;
+                if (expandedSpecies == s) RefreshExpanded();
+            }
 
             var rungs = KnowledgeLadder.Rungs;
             int unlocked = KnowledgeLadder.UnlockedCount(c.Target);
@@ -942,15 +1158,20 @@ namespace ImmunologyTD.UI
                 var rung = KnowledgeLadder.Rungs[r];
                 ribbonStripe.style.backgroundColor = SpeciesColor(s);
                 ribbonTop.text = $"Learned · {NameOf(s)} {Mathf.RoundToInt(rung.ThresholdPercent)}%".ToUpperInvariant();
-                ribbonName.text = RungInfoFor(KnowledgeLadder.Rungs[r].Capability).name;
+                var info = RungInfoFor(KnowledgeLadder.Rungs[r].Capability);
+                ribbonName.text = info.name;
+                ribbonEffect.text = RungApplies(rung.Capability, s)
+                    ? info.effect
+                    : "No effect on this one: there is no infected cell to act on.";
                 UiTheme.Show(ribbonPlanned, !rung.Built);
                 UiTheme.Show(ribbon, true);
                 ribbonT = 0f;
             }
             ribbonT += dt;
-            float a = ribbonT < 0.2f ? ribbonT / 0.2f : ribbonT < 3.2f ? 1f : 1f - (ribbonT - 3.2f) / 0.4f;
+            // Sprint 36: 3.6 s -> 5.4 s. There is a sentence to read now.
+            float a = ribbonT < 0.2f ? ribbonT / 0.2f : ribbonT < 5.0f ? 1f : 1f - (ribbonT - 5.0f) / 0.4f;
             ribbon.style.opacity = Mathf.Clamp01(a);
-            if (ribbonT >= 3.6f) { ribbonT = -1f; UiTheme.Show(ribbon, false); }
+            if (ribbonT >= 5.4f) { ribbonT = -1f; UiTheme.Show(ribbon, false); }
         }
     }
 }

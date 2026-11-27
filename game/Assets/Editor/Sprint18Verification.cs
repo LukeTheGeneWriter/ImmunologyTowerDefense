@@ -212,12 +212,37 @@ public static class Sprint18Verification
         Check("DC macropinocytosis: presentations 4 -> 6", AdaptiveUnitTuning.PresentationsPerCargo(a) == 6);
         Buy(rig, 0, 1);
         Check("DC CCR7: 3 -> 4 fine tiles per tick", AdaptiveUnitTuning.DcFineTilesPerTick(a) == 4);
-        for (int i = 0; i < 4; i++) Buy(rig, 0, 2);
-        Check("DC antigen-sparing bite floors at 0.1",
-            Mathf.Approximately(AdaptiveUnitTuning.DcDebrisSamplePerBite(a), AdaptiveUnitTuning.DcDebrisBiteFloor));
+        // **Sprint 36 replaced this check rather than editing it to pass.**
+        // It asserted that DC row 2 is the debris-bite row -- a DECISION,
+        // not a behaviour -- and the Director replaced that row with
+        // fascin-bundled dendrites (2026-11-27). A check that owns a
+        // decision has to be rewritten when the decision changes, which is
+        // the sixth instance of that pattern in this project; editing the
+        // number would have hidden the swap instead of recording it.
+        //
+        // The two claims that are still true are asserted separately: the
+        // bite still floors wherever the reduction comes from, and row 2
+        // buys docks on THIS tower.
+        var floored = new AdaptiveUnitTuning { DcDebrisBiteReduction = 99f };
+        Check("a DC's debris bite still floors at 0.1, however the reduction arrives",
+            Mathf.Approximately(AdaptiveUnitTuning.DcDebrisSamplePerBite(floored),
+                                AdaptiveUnitTuning.DcDebrisBiteFloor));
+        // Through the catalog's own cap, not this file's uncapped Buy():
+        // "and no further" is a claim about the cap, so the cap has to be
+        // in the call. Buy() passes 0, which means uncapped.
+        int fascinCap = ImmunologyTD.UI.UpgradeAudit.RowsFor(UnitKind.DendriticCell)[2].Cap;
+        int bought = 0;
+        for (int i = 0; i < 6; i++) if (rig.Marrow.UpgradeTower(0, 2, 10, fascinCap)) bought++;
+        Check($"DC fascin: buyable up to its cap and no further ({bought} of {fascinCap})",
+            bought == fascinCap && fascinCap == 2);
+        Check($"so docks go 1 -> {1 + fascinCap} ({AdaptiveUnitTuning.DcConcurrentDocks(a)})",
+            AdaptiveUnitTuning.DcConcurrentDocks(a) == 1 + fascinCap);
+        Check("and the row no longer touches the debris bite",
+            Mathf.Approximately(AdaptiveUnitTuning.DcDebrisSamplePerBite(a), 0.34f));
 
         Check("the second DC niche is untouched",
             AdaptiveUnitTuning.PresentationsPerCargo(b) == 4 && AdaptiveUnitTuning.DcFineTilesPerTick(b) == 3 &&
+            AdaptiveUnitTuning.DcConcurrentDocks(b) == 1 &&
             Mathf.Approximately(AdaptiveUnitTuning.DcDebrisSamplePerBite(b), 0.34f));
         Check("the AdaptiveTuning statics are untouched",
             AdaptiveTuning.DcPresentationsPerCargo == 4 && AdaptiveTuning.DcFineTilesPerTick == 3 &&

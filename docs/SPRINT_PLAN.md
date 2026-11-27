@@ -1,174 +1,178 @@
-# Sprint Plan — Sprint 35 (opened and closed 2026-11-05)
+# Sprint Plan — Sprint 36 (opened and closed 2026-11-27)
 
-Director, on the outline of everything still outstanding: *"Make the
-knowledge hub scrollable with a fade out and have the 5 most recently seen
-pathogens occupy the visible spaces. A user can browse this way but still
-has the most useful info available. Your other changes are scoped well,
-please work them out. This will be a big sprint with everything."*
+Director, after playing the Sprint 35 build:
 
-Sprint 34's plan and outcome are in git (`6ca032b`, `a3575ff`) and
-`CHANGELOG.md`.
+> *"I had a great play session. Here are some notes: the pathogen
+> knowledge setup in the bottom left is great, but each time we click a
+> pathogen, it gives us the same scale for knowledge rewards. Lets have a
+> pathogen profile there instead. Also, you have to click the same
+> pathogen to close the menu, it should just go away if you click
+> somewhere else. We also have some floating labels like the lymph node
+> and bone marrow slot buy that layer on top of menus. I love the message
+> setup but we'll work together on the actual content so we can make it
+> feel like teaching. We'll explain pathogen strategies and what upgrades
+> work well against them so we can highlight the beauty of human
+> immunology and a student can see why we have certain features of our
+> immune systems. I also think we may want to highlight the mechanisms
+> behind certain upgrades. Like a dendritic cell upgrade that expands the
+> number of T cells it can dock with would be explained by 'Fascin
+> bundles the cytoskeleton to create dendrites and expand surface area
+> for immune crosstalk'"*
+
+Sprint 35's plan and outcome are in git (`590119e`) and `CHANGELOG.md`.
 
 ---
 
 ## Scope
 
-**Everything outstanding, in one sprint.** The head of the queue was the
-Director's playtest report — *"I gave it a play test, and did not see any
-messages for the rounds"* — and behind it the four engineering gates in
-front of the ten specified organisms, the live bugs, and the corrections
-the Sprint 34 research produced.
+**Teaching, and the three interaction faults in front of it.** The
+playtest validated Sprint 35's messaging surfaces ("I love the message
+setup"), so nothing in them was touched; what it rejected was what a
+knowledge card *opens*, and two ways the UI got in its own way.
 
 | Strand | What |
 |---|---|
-| A | The harness can see the screen — the capability that did not exist |
-| B | The round message, measured and then actually fixed |
-| C | The four gates (barcode, sprites, the ribbon, two forms) |
-| D | Three live bugs found on the way |
-| E | Corrections to built code and to standing design |
+| A | The pathogen profile, unlocking as you learn |
+| B | Click-away, and labels under the menus |
+| C | The mechanism behind every upgrade |
+| D | Fascin-bundled dendrites — the Director's worked example, built |
+| E | What the audit behind A found: two bugs fixed, seven claims corrected |
 
-## A. The measurement, and the thing it overturned
+## The forks, and his answers (`AskUserQuestion`, 2026-11-27)
 
-**The handoff's diagnosis was wrong, and it was worth the hour to find
-out.** Sprint 33's caption had 41 green checks and the Director saw
-nothing, so the expected cause was a wiring bug — a string written into a
-Label that never reached a pixel. The handoff listed three candidates to
-measure.
+1. **How much profile, and when?** → *Unlocks as you learn.* Strategy and
+   the warning from the first sighting; the answers revealed as that
+   species' knowledge rises.
+2. **Where does the mechanism line go?** → *Always visible*, over
+   hover-to-reveal and over shown-after-purchase.
+3. **Fascin — build it?** → *Replace an existing DC row*, keeping the
+   dendritic cell at three upgrades. (He was offered a fourth row; he
+   chose the swap.)
+4. **How do we write the content?** → *The head drafts all of it, he
+   red-pens.* Hence `docs/TEACHING_CONTENT.md`.
 
-None of them. `UiProbe` + `UiTreeDump` boot the real game, drive a real
-`RoundController` through its phases and read the **live visual tree**:
-the caption's text was correct, unique, attached to the panel root,
-displayed, and drawable in the shipped font, **in every phase**.
+## A. The profile
 
-The round's identity was **11 px of dim grey in the top-right corner,
-under two 30 px numbers, beside a 48 px button, with four facts run
-together by middots** — and in a browser window narrower than the 1920 px
-reference the panel scales that down further. A first encounter with an
-organism the player had never met was given the smallest type on the
-screen.
+The defect was exactly as he described: six cards opened six copies of one
+table, differing only in which rows were ticked. What a card can say that
+nothing else can is what **this** organism does and what answers it.
 
-So: **not a wire, a surface.** Which collapses the two top queue items
-into one piece of work, because the surface the message needed is exactly
-`ROSTER_EXPANSION_SPEC.md` §4.2's debut card — the thing the Director had
-flagged as *"I didn't ask for that last part."*
+- **Strategy** from the first sighting, two or three sentences.
+- **What works against it** — up to three answers, revealed at 5 / 20 /
+  40% knowledge, i.e. one, about three, and about five teaching meetings.
+  A locked line says an answer exists and what will earn it, never what it
+  is: §4.3's "a positive hint deletes the puzzle" survives, and the
+  positive half becomes something the immune system *learns*.
+- **What will not** — the debut card's negative, kept where it can be
+  re-read.
+- **The ladder, compressed** to five chips. What a rung *does* moved to
+  the unlock ribbon, said once when it is earned rather than on every
+  click. The ribbon's dwell went 3.6 s → 5.4 s because there is now a
+  sentence to read.
 
-**The capability is the durable half.** `UiProbe` gives the Editor
-assembly the live tree by name, with the two questions a UI check needs:
-*what does this say*, and *would the player see it*. Eight defects in this
-project have now come from asking "is this value consumed" — this is the
-first tool that can ask it on the UI side.
+Two decisions taken without asking:
 
-Its limit is stated rather than papered over: **batchmode runs no layout
-pass**, so `worldBound` is all zeroes and nothing here can prove a line is
-legible, unclipped or on top. That still needs an eye on a build.
+- **A revealed line stays revealed if knowledge later falls.** The view
+  keeps the best figure it has seen. Un-teaching a fact the player has
+  already read would be a lie about what they know. Reverse by reading
+  the ledger directly in `RefreshExpanded`.
+- **The profile reads the ledger, not the card's animated number.** The
+  card's figure waits for its "+8%" token to land; knowledge changed when
+  the match happened.
 
-## B. What the player now gets
+## B. The two interaction faults
 
-- **A round banner**, centred, every buy phase: the round number, the
-  vehicle at 22 px, and on a debut round the organism's name, its sprite
-  at 86 px, and **the one thing that will not work**, stated as a negative
-  (§4.3's rule — a positive hint deletes the puzzle).
-- **A first-sighting banner** (§4.5) the first time a species actually
-  arrives on the board in a run. Three surfaces, one fact each: the debut
-  card teaches, the banner confirms, the HUD tracks.
-- **The HUD caption keeps the residue** — what is new, and how to start.
-  Four facts in 11 px was one fact nobody read.
+- **Click-away.** A press on the board, Esc, or the close button shuts the
+  profile. A press on the ribbon does **not** — it may be a click on
+  another card (which switches profile) or the start of a drag-scroll.
+  The rule is a pure static function, `ProfileClosesOnPress`, because the
+  pointer that feeds it is not reachable headlessly and the rule is.
+- **Labels over menus.** The organ tags and the marrow price chip were
+  added to the float layer *after* the panels, so they drew over them; the
+  band tabs had the same fault one dock lower. There is now a
+  `world-label-layer` as the first dock under the root. **A thing that
+  annotates the board is never in the float layer.**
 
-## C. The four gates, all closed
+## C and D. Mechanisms, and fascin
 
-| Gate | What shipped |
-|---|---|
-| Barcode 10 → 12 bits | The six live tags re-cut from the spec's verified 16-tag set; the **ten unbuilt tags held in `SpeciesRoster.ReservedAntigens`**, because the property that matters (120 pairs ≥ 6 apart) is only true of the set as a whole |
-| Per-species sprites | `SpriteShapes.ForSpecies` + `Palette.ForSpecies`; rotavirus's wheel, *V. cholerae*'s comma, A/E *E. coli*'s rod, all three of which had rendered as generics since Sprint 24 |
-| The knowledge ribbon | The Director's design: five visible slots, the whole roster behind them, ordered most-recently-seen, edges fading under the card |
-| Two forms | `PathogenForm`, with **one real shipped user** rather than a mechanism waiting for one |
+`Row.Mechanism` is a **required constructor argument** next to the effect
+it explains — a parallel name→mechanism table would be two lists kept in
+agreement by hand, the shape behind three of Sprint 35's bugs. All 25
+tower rows and all 8 shop rows have one; 11 px in `AccentLip` with a 3 px
+accent rule, so it reads as a different kind of sentence from the effect.
 
-**The two-form path got a real user on purpose.** Building it for the four
-unbuilt organisms that need it would have been a mechanism with no caller
-— the dead-feature pattern, pre-committed. A/E *E. coli*'s actin pedestal
-is assembled *under an intimately attached bacterium* (intimin–Tir,
-microvilli effaced beneath it), so the silhouette now changes exactly when
-the fact about the organism changes, and being sloughed costs it the
-anchor. True on both sides.
+**Fascin replaced "Limited lysosomal proteolysis"** — the weakest of the
+three DC rows, because its entire benefit went to a *different* tower
+(more debris left for macrophages), so buying it changed nothing the
+player could see that cell do.
 
-## D. Three live bugs, found on the way
+It needed a real mechanic, not a label. `INodeVisitor` gained
+`MaxConcurrentPairings`, and `LymphNode.FormPairs` now asks whether a
+visitor has a **free dock** rather than whether it is busy; a visitor is
+released only when its last docking resolves. At capacity 1 this is
+exactly the old rule, which is how the change was kept safe.
 
-1. **The knowledge ladder has been calling IgA "Complement" since Sprint
-   25.** `KnowledgeView` held a positional array of six labels against a
-   ladder of five rungs; Sprint 25 moved Complement off the ladder and the
-   array was never updated, so every index from there on was one out — and
-   the 70% rung, which is Secretory IgA, was labelled **Complement** in
-   the expanded ladder *and* in the unlock ribbon.
+Measured, not asserted: a cargo of four presentations takes four pairing
+windows at one dock and **under half the time** at three, and teaches
+**exactly the same amount**. The upgrade buys time, not knowledge.
 
-   This matters more than its size. `PLAYTEST_LOG.md` has carried an open
-   question since Sprint 22 about why the Director never perceived IgA,
-   and `KnowledgeLadder`'s own header already records that its *built*
-   flag was left false for a sprint, so the HUD called IgA "planned" while
-   it was running. **The one surface that announces IgA has never once
-   said "IgA".** Now derived from the capability, so it cannot drift
-   again.
+One correction to the Director's wording: fascin bundles **actin
+filaments**, not the cytoskeleton at large. The rest of his line is
+confirmed (PubMed: Zeyn et al., *Cancers* 2022).
 
-2. **`KnowledgeView.SpeciesIcon` drew rotavirus as a bacterium** —
-   `case 0 / case 1 / default`, and rotavirus is species 3. Routed through
-   the same per-species dispatch the board uses.
+## E. What writing true copy turned up
 
-3. **The left fade would have lied.** Caught by its own harness check: the
-   cached "what is on screen" started disagreeing with what *was* on
-   screen, so the first update never fired and a ribbon at its start would
-   have claimed there was more behind you.
+The profile's rule — name only what has a real effect on *this* species —
+meant tracing eight towers, eight shop rows and five rungs to the lines
+that apply them. A dispatched read-only audit did the tracing; six of its
+claims were re-derived by grep before anything was built on them.
 
-## E. Corrections landed
+**Two plain bugs, fixed:**
 
-- ***V. cholerae* swims, it does not steer.** Non-chemotactic mutants
-  out-compete wild type across the small intestine, so "run straight and
-  get everywhere" replaces "steer at the wall" — truer, and cheaper than
-  what it replaced. Measured on the board: a steering bacterium drifts
-  **+0.75 cells** wallward over its lumen transit, *Vibrio* **−0.30**.
-- **An applicability flag, not a multiplier.** *V. cholerae* never enters
-  a cell, so the two knowledge rungs that act on an infected cell are
-  inert against it and the HUD now says **"no effect on this one"**. The
-  §1d shop row inherits the flag when it is built; it also pre-answers
-  *Giardia* and *Cryptosporidium*.
-- **§4a's parasite class, twice over** (`GAME_DESIGN.md`): re-spec'd as
-  single-slot with a size multiplier — not one enteric protozoan needs the
-  multi-slot footprint that deferred the whole class since Sprint 2 — and
-  its clearance rule corrected from "direct combat damage, more of it" to
-  **expulsion**. The player's instinct on meeting this class, build more
-  killers, is the wrong answer for the entire group.
-- **§1d gets its applicability amendment**; `PATHOGEN_ROSTER.md` loses two
-  overstatements (adenovirus F41 is not a cliff; norovirus's 2–4 year
-  cycle is historical only).
-- **The eukaryote hue is decided** (desaturated plum) and deliberately
-  *not* added to `Palette` until something uses it.
-- **`docs/INTERFACE.md`'s Sprint 22–31 backfill**, a `WORKFLOW.md` §5.3
-  checkbox that had been ticked without being true.
+1. **Wall-born daughters lost their species.** `SpawnDaughterOnWall`
+   passed only `classOverride`, and a bare class resolves to the generic —
+   so every daughter of *V. cholerae* or A/E *E. coli* was a plain gut
+   bacterium: no toxin, no appetite for inflammation, the wrong sprite,
+   and the wrong antigen on its debris. Knowledge is per species, so a
+   cholera round mostly taught the player about something else. **Both
+   rounds are now harder and are deliberately not re-tuned** — the
+   Director plays them first.
+2. **Mucus turnover was hatched "planned"** and told the player buying it
+   did nothing. Wired since Sprint 19. It does need a Crypt, which the
+   row now says.
 
-## Stopping points — what was deliberately not done
+**Seven claims that did not match the code** are in `BACKLOG.md` → "Said
+but not done". Wording was corrected wherever a true sentence existed
+(both warnings, the NeutAb and IgA rungs, the Complement and dsRNA shop
+rows, and the inert-rung rule, which marked only *Vibrio* when no large
+bacterium ever enters a cell). **No mechanic was changed to match its
+description:** each is a balance change to a curriculum tuned with the gap
+in place, and that is the Director's call.
 
-- **None of the ten organisms is built.** The gates are down; the
-  organisms are the next sprint's work, and the shortlist the colonic
-  ruling unlocked (*Entamoeba* first) is still unranked.
-- **"Shed antigen" is still designed, not built.** It needs one new
-  lumen-side entity and it amends a locked section — but its only emitter
-  would be *Giardia*, which does not exist yet. Building it now would be a
-  mechanism with no caller, which is exactly what the two-form path was
-  deliberately *not* allowed to be. It lands in the sprint that builds
-  *Giardia*.
-- **No layout assertions.** The probe cannot see pixels, and a check that
-  pretended otherwise would be the same mistake one level up.
+## Stopping points — deliberately not done
+
+- **The biology is not independently fact-checked.** A literature pass was
+  dispatched and stopped by a safety filter before reporting. Only the
+  fascin line is verified. First item next sprint.
+- **Round messages untouched**, per the Director's "we'll work together".
+- **None of the ten organisms.** Each now needs a profile as part of its
+  definition of done.
+- **No layout assertions**, same honest limit as Sprint 35.
 
 ## Verification
 
-`Sprint35Verification`, **94 checks** in eleven parts, including a
-negative control on the probe itself — a probe that can only answer
-"displayed" is not a probe.
+`Sprint36Verification`, **160 checks** in ten parts, including the profile
+read off the live tree at four knowledge levels and the multi-docking
+measured through the real `LymphNode`.
 
-**Suite: 26 methods, 983 checks, all green** (was 25 / 889).
-`Sprint29Verification`'s `BarcodeBits == 10` was replaced rather than
-edited to 12: it asserted a *decision*, so a correct widening would have
-had to edit the test to pass. It now derives the width from the Hamming
-sphere-packing bound for the actual roster — a necessary condition, so it
-can never falsely fail. **Fifth instance of a harness owning a number it
-is not testing.**
+**Two harnesses caught this sprint's changes, which is the system
+working:**
 
-Build: WebGL **Succeeded, 9,328,875 bytes, 0 errors**.
+- `Sprint35Verification` rejected the rewritten A/E warning for no longer
+  being phrased as a negative. The check was right; the warning was
+  rewritten again.
+- `Sprint18Verification` asserted that DC row 2 is the debris-bite row — a
+  **decision**, not a behaviour. **Replaced, not edited to pass**, which
+  is the sixth instance of a harness owning a number it is not testing.
+  Its replacement buys through the catalog's cap, because "and no
+  further" is a claim about the cap.

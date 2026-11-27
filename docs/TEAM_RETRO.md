@@ -1274,3 +1274,35 @@ thing to measure before this becomes routine.
   have been per-species, a coin flip for 29 sprints with a comment
   admitting why. Seventh instance of the pattern. The grep that finds it is
   still the same one: *who reads this value, and with what?*
+
+### Sprint 36 -- 2026-11-27 (head session, Linux machine)
+
+- **Writing teaching copy against the code is an audit, and it found more
+  than any harness has.** The profile's rule was "name only what has a
+  real effect on this species". Tracing eight towers, eight shop rows and
+  five rungs to the lines that apply them turned up seven places where
+  the game's own text was false, plus two plain bugs. Thirty-odd
+  harnesses were green throughout, because each asserts that a value
+  exists or is returned — never that the sentence describing it is true.
+  **A description is a claim, and nothing was checking claims.**
+- **A dispatched read-only audit worked; its report still had to be
+  spot-checked.** One Explore agent, one tightly scoped brief ("what does
+  the CODE do, cite file:line, do not trust comments"), ~5 minutes. Six
+  of its claims were re-derived by grep before anything was written on
+  top of them; all six held.
+- **A field can be set on six species and read by nobody.**
+  `FlushResistance` has a doc comment, a tuned value, a mention in a
+  player-facing warning and a paragraph in the roster. `grep` for readers
+  returns one line: its own declaration.
+- **Two harness mistakes worth not repeating.** (1) The profile first read
+  the card's displayed number, which waits for a "+8%" token to land —
+  and in batchmode `unscaledDeltaTime` is zero, so it never lands. The
+  bug was real, not a harness artefact: the profile should state what is
+  *known*, which is the ledger. (2) "The answer is not on screen" was
+  first asserted by title, and "Secretory IgA" is both an answer and a
+  rung chip. Assert on the text that is unique to the thing.
+- **Unity's Personal licence lapses if the Hub has not been opened for a
+  few weeks.** Batchmode then exits with code 198 and "No valid Unity
+  Editor license found", and `tools/unity.sh` reports CRASH for every
+  method. Starting `unityhub` (still signed in) refreshed it in under a
+  minute.

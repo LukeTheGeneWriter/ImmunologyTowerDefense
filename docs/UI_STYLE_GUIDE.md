@@ -369,3 +369,52 @@ and, worse, a claim that there is more when there is not.
 
 Dimming an organism's card (0.55) means **never met this run**, not
 "knowledge is zero".
+
+## Sprint 36 — profiles, mechanism lines, and what sits under what
+
+### Layer order (back to front)
+
+UI Toolkit paints siblings in order, so a dock's position under the root
+*is* its depth. Since Sprint 36:
+
+1. **`world-label-layer`** — organ tags ("LYMPH NODE", "BONE MARROW") and
+   the marrow price chip. Anything pinned to a point on the board.
+2. **The band tabs** — BLOODSTREAM / TISSUE / GUT LUMEN.
+3. The four corner docks — HUD, shop, knowledge ribbon (and the profile
+   that opens from it), debug readout.
+4. **`float-layer`** — round banner, then the upgrade panel and the tower
+   picker, then the knowledge "+8%" tokens.
+
+**Rule: a thing that annotates the board goes in layer 1 or 2, never in
+the float layer.** Before Sprint 36 the tags were added to the float
+layer *after* the panels and so drew over them.
+
+### The pathogen profile (`KnowledgeView`, element `pathogen-profile`)
+
+A 540 px card above the ribbon. Top to bottom: a 68 px portrait disc (the
+same per-species icon as the card), the name at 20 px Black, a subtitle
+("Bacterium · stays outside your cells · 34% known"), then four sections
+under 10 px upper-case dim headings — **Its strategy**, **What works
+against it**, **What will not** (in `UiTheme.Bad`, bold), **What you have
+learned to do to it** (the five rung chips).
+
+- A "what works" row is a 14 px pip, a 13 px Black title and a 12 px dim
+  reason. **Revealed:** pip filled in the species colour. **Locked:** pip
+  empty, row at 0.6 opacity, title "Not learned yet", and the reason says
+  what knowledge reveals it. A locked row never names the answer.
+- A rung chip is 98 px: the rung's name at 10 px and a 9 px state line —
+  `learned` (filled in the species colour, white text), `learned ·
+  planned` (hatched), `at 30%` (the next one is outlined in the species
+  colour, later ones at 0.7), or `no effect here` (grey, 0.55).
+
+### The mechanism line (`BuyRow`, element `upgrade-mechanism`)
+
+Under an upgrade's effect: 11 px in `UiTheme.AccentLip`, with a 3 px
+`UiTheme.Accent` rule down its left edge and 6 px of padding. **The effect
+is what you are buying; the mechanism is the biology behind it** — the
+colour and the rule exist so the two read as different kinds of sentence.
+The shop's hover card uses the same treatment (`shop-mechanism`). The
+upgrade panel widened from 360 to 400 px to give the line its measure.
+
+**Copy rules for a mechanism line:** one or two sentences, at most 190
+characters; name the molecule; say what it physically does; no hedging.

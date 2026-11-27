@@ -144,6 +144,11 @@ namespace ImmunologyTD.Adaptive
             if (presentationsLeft <= 0) HasCargo = false; // spent -> will leave on its next InNode tick
         }
 
+        /// <summary>Sprint 36: 1 + this tower's fascin level, and never more
+        /// than the presentations left -- see the interface.</summary>
+        int INodeVisitor.MaxConcurrentPairings =>
+            Mathf.Min(AdaptiveUnitTuning.DcConcurrentDocks(tuning), Mathf.Max(1, presentationsLeft));
+
         /// <summary>One logical tick of the shuttle state machine.</summary>
         public void SimulationTick(float currentTime)
         {

@@ -497,7 +497,11 @@ namespace ImmunologyTD.UI
 
         private int lastLevels = -1, lastPrice = -1, lastBalance = int.MinValue;
 
-        public BuyRow(string name, string effect, int cap, System.Action onBuy)
+        /// <summary>The mechanism line, when the row has one -- named
+        /// so a harness can ask whether it is on screen.</summary>
+        public readonly Label Mechanism;
+
+        public BuyRow(string name, string effect, int cap, System.Action onBuy, string mechanism = null)
         {
             this.cap = cap;
             Root = new VisualElement();
@@ -510,6 +514,24 @@ namespace ImmunologyTD.UI
                 e.style.whiteSpace = WhiteSpace.Normal;
                 e.style.marginBottom = UiTheme.S;
                 Root.Add(e);
+            }
+
+            // Sprint 36: WHY it works, always visible (Director's choice
+            // over hover-to-reveal: teaching nobody has to go looking for).
+            // It has to read as a different KIND of sentence from the
+            // effect above it -- the effect is what you are buying, this is
+            // the biology behind it -- so it gets its own colour and a rule
+            // down its left edge, the way a textbook sets off a margin note.
+            if (!string.IsNullOrEmpty(mechanism))
+            {
+                Mechanism = UiTheme.Text(mechanism, 11, UiTheme.AccentLip);
+                Mechanism.name = UiNames.UpgradeMechanism;
+                Mechanism.style.whiteSpace = WhiteSpace.Normal;
+                Mechanism.style.marginBottom = UiTheme.S;
+                Mechanism.style.paddingLeft = 6;
+                Mechanism.style.borderLeftWidth = 3;
+                Mechanism.style.borderLeftColor = UiTheme.Accent;
+                Root.Add(Mechanism);
             }
 
             var line = new VisualElement();

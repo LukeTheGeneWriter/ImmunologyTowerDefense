@@ -231,3 +231,56 @@ The three from Sprint 32, unchanged, plus one this sprint created:
 - **Do the new messages land, or crowd?** Three surfaces now say what is
   coming (debut card, first-sighting banner, HUD caption), and the two
   banner dwell times (7 s plain, 16 s debut) are guesses.
+
+## Sprint 36 — the Director played Sprint 35 (2026-11-27)
+
+### What the Director reported, verbatim
+
+> "I had a great play session. Here are some notes: the pathogen
+> knowledge setup in the bottom left is great, but each time we click a
+> pathogen, it gives us the same scale for knowledge rewards. Lets have a
+> pathogen profile there instead. Also, you have to click the same
+> pathogen to close the menu, it should just go away if you click
+> somewhere else. We also have some floating labels like the lymph node
+> and bone marrow slot buy that layer on top of menus. I love the message
+> setup but we'll work together on the actual content so we can make it
+> feel like teaching. We'll explain pathogen strategies and what upgrades
+> work well against them so we can highlight the beauty of human
+> immunology and a student can see why we have certain features of our
+> immune systems. I also think we may want to highlight the mechanisms
+> behind certain upgrades. Like a dendritic cell upgrade that expands the
+> number of T cells it can dock with would be explained by 'Fascin
+> bundles the cytoskeleton to create dendrites and expand surface area
+> for immune crosstalk'"
+
+### What that settles
+
+- **The messages land.** "I love the message setup." The Sprint 35
+  surfaces (round banner, debut card, first-sighting banner) stay as
+  built; what is open is their *content*, which he wants to write
+  together.
+- **The knowledge ribbon works**; what it opened did not.
+
+### Decisions he made on the forks (2026-11-27)
+
+- Profile **unlocks as you learn** (over "everything once met" and "open
+  encyclopedia").
+- Mechanism lines **always visible** (over hover, and over
+  shown-after-purchase).
+- Fascin **replaces an existing DC row** rather than adding a fourth.
+- Content: **the head drafts all of it, he red-pens.**
+
+### One correction to his fascin line
+
+Fascin bundles **actin filaments**, not the cytoskeleton at large. The
+rest stands: according to PubMed (Zeyn et al., *Cancers* 2022,
+[doi:10.3390/cancers14112738](https://doi.org/10.3390/cancers14112738)),
+inhibiting fascin-1 in stimulated dendritic cells reduced the formation
+of dendritic processes, attenuated their interaction with antigen-specific
+T cells, and reduced the T-cell proliferation that follows.
+
+### Still open
+
+The four Sprint 35 questions were not answered individually — see
+`BACKLOG.md` → "Open after Sprint 36". Nothing built this sprint has been
+seen running by a human.

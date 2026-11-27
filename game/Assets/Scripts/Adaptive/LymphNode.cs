@@ -32,6 +32,19 @@ namespace ImmunologyTD.Adaptive
         /// <paramref name="taught"/> is whether the barcodes matched. The DC
         /// decrements its remaining presentations either way (§5a step 4).</summary>
         void OnPairingResolved(bool taught);
+
+        /// <summary>
+        /// Sprint 36: how many helper-T cells this visitor may be docked
+        /// with AT ONCE. 1 is the pre-Sprint-36 behaviour (one synapse,
+        /// then the next). The dendritic cell's "Fascin-bundled dendrites"
+        /// row raises it.
+        ///
+        /// The implementer must never return more than the presentations
+        /// it has left: every docking spends one when it resolves, so a
+        /// cell with two presentations left and three T cells in reach
+        /// docks with two of them, not three.
+        /// </summary>
+        int MaxConcurrentPairings { get; }
     }
 
     /// <summary>
@@ -147,8 +160,11 @@ namespace ImmunologyTD.Adaptive
             for (int i = pairs.Count - 1; i >= 0; i--)
             {
                 if (pairs[i].Resident != l) continue;
-                pairs[i].Visitor.Frozen = false;
+                var visitor = pairs[i].Visitor;
                 pairs.RemoveAt(i);
+                // Sprint 36: a visitor can hold several dockings, so it
+                // only moves again when the LAST of them is gone.
+                if (visitor != null) visitor.Frozen = ActivePairsOf(visitor) > 0;
             }
         }
 
@@ -163,6 +179,15 @@ namespace ImmunologyTD.Adaptive
                 if (pairs[i].Resident != null) pairs[i].Resident.Frozen = false;
                 pairs.RemoveAt(i);
             }
+        }
+
+        /// <summary>How many dockings a visitor currently holds. A linear
+        /// scan of a list that is at most a handful long; no allocation.</summary>
+        public int ActivePairsOf(INodeVisitor v)
+        {
+            int n = 0;
+            for (int i = 0; i < pairs.Count; i++) if (pairs[i].Visitor == v) n++;
+            return n;
         }
 
         /// <summary>
@@ -232,7 +257,12 @@ namespace ImmunologyTD.Adaptive
                     if (chance > 0f && Random.value < chance) { taught = true; recalled = true; }
                 }
 
-                if (p.Visitor != null) { p.Visitor.Frozen = false; p.Visitor.OnPairingResolved(taught); }
+                if (p.Visitor != null)
+                {
+                    p.Visitor.OnPairingResolved(taught);
+                    // Still docked with another T cell? Then it stays put.
+                    p.Visitor.Frozen = ActivePairsOf(p.Visitor) > 0;
+                }
                 if (p.Resident != null) p.Resident.Frozen = false;
 
                 if (taught)
@@ -254,7 +284,16 @@ namespace ImmunologyTD.Adaptive
             for (int vi = 0; vi < visitors.Count; vi++)
             {
                 var v = visitors[vi];
-                if (v.Frozen || !v.HasCargo) continue;
+                if (!v.HasCargo) continue;
+
+                // Sprint 36: a visitor used to be skipped the moment it was
+                // frozen -- one synapse at a time. It can now hold several
+                // (fascin-bundled dendrites), so the question is whether it
+                // has a free dock, not whether it is busy. With a capacity
+                // of 1 this is exactly the old rule.
+                int held = ActivePairsOf(v);
+                int capacity = Mathf.Max(1, v.MaxConcurrentPairings);
+                if (held >= capacity) continue;
 
                 for (int ri = 0; ri < residents.Count; ri++)
                 {
@@ -273,7 +312,8 @@ namespace ImmunologyTD.Adaptive
                         Resident = res,
                         ResolveAt = currentTime + AdaptiveTuning.PairingSeconds,
                     });
-                    break; // this visitor is busy now
+                    held++;
+                    if (held >= capacity) break; // every dendrite is taken
                 }
             }
         }

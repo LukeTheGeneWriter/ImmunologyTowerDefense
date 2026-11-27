@@ -64,6 +64,7 @@ namespace ImmunologyTD.UI
         private UIDocument doc;
         private VisualElement root;
         private VisualElement floatLayer;
+        private VisualElement labelLayer;
 
         private HudView hud;
         private RoundBannerView banner;
@@ -152,12 +153,28 @@ namespace ImmunologyTD.UI
             // Only on-demand
             // surfaces float over the board (picker, upgrade panel,
             // expanded knowledge card, tooltips).
+            // Sprint 36: world-anchored tags ("LYMPH NODE", the marrow price
+            // chip) get a layer of their own UNDER every dock. They used to
+            // be added to floatLayer after the picker and the upgrade
+            // panel, so they were drawn over them -- and over the expanded
+            // knowledge card, which lives in an earlier dock still. The
+            // Director's playtest: "floating labels like the lymph node and
+            // bone marrow slot buy that layer on top of menus". A tag
+            // annotates the board; it belongs with the board, beneath
+            // anything the player has opened.
+            labelLayer = Dock(root, Align.FlexStart, Justify.FlexStart);
+            labelLayer.name = UiNames.LabelLayer;
+            // The band tabs are the same kind of thing -- board-anchored,
+            // never pickable -- and had the same fault, one dock lower: they
+            // drew over the shop tray and over the expanded knowledge card.
+            var tabLayer = Dock(root, Align.FlexStart, Justify.FlexStart);
+
             var topRight = Dock(root, Align.FlexEnd, Justify.FlexStart);
             var topLeft = Dock(root, Align.FlexStart, Justify.FlexStart);
             var bottomLeft = Dock(root, Align.FlexStart, Justify.FlexEnd);
             var bottomRight = Dock(root, Align.FlexEnd, Justify.FlexEnd);
-            var tabLayer = Dock(root, Align.FlexStart, Justify.FlexStart);
             floatLayer = Dock(root, Align.FlexStart, Justify.FlexStart);
+            floatLayer.name = UiNames.FloatLayer;
 
             hud = new HudView(topRight, StartRound);
             shopView = new ShopView(topLeft);
@@ -180,11 +197,11 @@ namespace ImmunologyTD.UI
                        spawner, knowledge, adaptive);
 
             foreach (var (pos, text) in pendingLabels)
-                worldLabels.Add(new WorldLabelView(floatLayer, pos, text));
+                worldLabels.Add(new WorldLabelView(labelLayer, pos, text));
 
             // Sprint 27: the price of the next marrow niche, pinned to the
             // fatty pad it would convert.
-            if (marrow != null) marrowTag = new MarrowReconvertTag(floatLayer, marrow);
+            if (marrow != null) marrowTag = new MarrowReconvertTag(labelLayer, marrow);
             pendingLabels.Clear();
 
             built = true;
@@ -221,6 +238,27 @@ namespace ImmunologyTD.UI
                 ? knowledgeView.VisibleSpecies()
                 : System.Array.Empty<ImmunologyTD.Pathogens.PathogenSpecies>();
 
+        // -- Sprint 36: the same audit surface, for the pathogen profile. --
+
+        /// <summary>Opens a species' profile as a click on its card would.</summary>
+        public void KnowledgeOpenProfile(ImmunologyTD.Pathogens.PathogenSpecies species) =>
+            knowledgeView?.OpenProfile((int)species);
+
+        /// <summary>What a click anywhere else, Esc, or the close button does.</summary>
+        public void KnowledgeCloseProfile() => knowledgeView?.CloseExpanded();
+
+        public bool KnowledgeProfileOpen => knowledgeView != null && knowledgeView.IsExpanded;
+
+        /// <summary>
+        /// The click-away rule as a pure decision, so a harness can assert
+        /// it without a pointer or a layout pass: given whether a press
+        /// landed on the ribbon or on the open profile, should the profile
+        /// close? Everything else on screen -- the board, the shop, the
+        /// HUD, another panel -- counts as "somewhere else".
+        /// </summary>
+        public static bool ProfileClosesOnPress(bool profileOpen, bool overRibbon, bool overProfile) =>
+            profileOpen && !overRibbon && !overProfile;
+
         /// <summary>Sprint 21: where the lymph node is, for the knowledge
         /// HUD's "+3%" tokens (they fly from it) and its unlock ring.</summary>
         public void SetLymphNode(Vector3 world, float flashSize)
@@ -234,7 +272,7 @@ namespace ImmunologyTD.UI
         /// organs out before it builds the UI.</summary>
         public void AddWorldLabel(Vector3 worldPosition, string text)
         {
-            if (built) worldLabels.Add(new WorldLabelView(floatLayer, worldPosition, text));
+            if (built) worldLabels.Add(new WorldLabelView(labelLayer, worldPosition, text));
             else pendingLabels.Add((worldPosition, text));
         }
 
@@ -340,6 +378,15 @@ namespace ImmunologyTD.UI
             bandTabs.Refresh(root.panel);
         }
 
+        /// <summary>Sprint 36: the selection-driven panels (tower picker,
+        /// upgrade panel) are refreshed from Update, which batchmode never
+        /// runs. Public for the same reason RefreshViews is: so a harness
+        /// can select a slot and read what the upgrade panel says.</summary>
+        public void RefreshPanels()
+        {
+            if (built) RefreshSelection();
+        }
+
         private void ReadKeys()
         {
             if (Input.GetKeyDown(KeyCode.BackQuote))
@@ -367,6 +414,19 @@ namespace ImmunologyTD.UI
         /// frame stamp rather than by re-raycasting.</summary>
         private void HandleClickAway()
         {
+            // Sprint 36: the profile goes away on a click anywhere else
+            // (Director: "you have to click the same pathogen to close the
+            // menu, it should just go away if you click somewhere else").
+            // A press on the ribbon is NOT a click away -- it may be a
+            // click on another card, which should switch profiles rather
+            // than close and reopen, or the start of a drag-scroll.
+            if (Input.GetMouseButtonDown(0) && knowledgeView != null && knowledgeView.IsExpanded)
+            {
+                var p = ScreenToPanel(Input.mousePosition);
+                if (ProfileClosesOnPress(true, Over(knowledgeView.Root, p), Over(knowledgeView.Expanded, p)))
+                    knowledgeView.CloseExpanded();
+            }
+
             if (marrow == null || !Input.GetMouseButtonDown(0)) return;
             if (marrow.LastSelectionFrame == Time.frameCount) return;
             if (!marrow.SelectedSlotIndex.HasValue) return;

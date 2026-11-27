@@ -58,6 +58,7 @@ namespace ImmunologyTD.UI
                 {
                     Probe($"upgrade name({k})", row.Name);
                     Probe($"upgrade effect({k})", row.Effect);
+                    Probe($"upgrade mechanism({k})", row.Mechanism);
                 }
             }
 
@@ -65,6 +66,23 @@ namespace ImmunologyTD.UI
             {
                 Probe($"species name({sp})", SpeciesRoster.NameOf(sp));
                 Probe($"species short({sp})", SpeciesRoster.ShortNameOf(sp));
+                // Sprint 36: the profile.
+                var profile = SpeciesRoster.Get(sp);
+                Probe($"species kind({sp})", profile.Kind);
+                Probe($"species strategy({sp})", profile.Strategy);
+                Probe($"species warning({sp})", profile.Warning);
+                if (profile.Counters != null)
+                    foreach (var c in profile.Counters)
+                    {
+                        Probe($"species counter title({sp})", c.Title);
+                        Probe($"species counter why({sp})", c.Why);
+                    }
+            }
+
+            foreach (var (name, effect, why) in ShopView.TeachingText())
+            {
+                Probe($"shop effect({name})", effect);
+                Probe($"shop mechanism({name})", why);
             }
 
             foreach (var rung in KnowledgeLadder.Rungs) Probe("ladder rung", rung.ShortName);

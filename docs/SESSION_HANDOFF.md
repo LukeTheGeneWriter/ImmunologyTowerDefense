@@ -1,4 +1,4 @@
-# Session Handoff — 2026-11-05 (after Sprint 35)
+# Session Handoff — 2026-11-27 (after Sprint 36)
 
 A checkpoint written by the head session. **This is a living file:
 overwrite it at the next checkpoint rather than accumulating dated
@@ -6,65 +6,105 @@ copies.** It is not one of `WORKFLOW.md` §3's canonical docs; if it
 contradicts `SPRINT_PLAN.md`, `ENGINE_STATUS.md` or `INTERFACE.md`, those
 win.
 
-## START HERE — the Director plays first
+## START HERE — two things, in this order
 
-> **Before any work, before reading the rest of this file: serve the
-> build and hand it to Luke.** He asked for this explicitly at the end of
-> Sprint 35 (2026-11-05): *"remind me to play first thing next time."*
->
-> ```
-> tools/serve_webgl.py        # → http://localhost:8000
-> ```
->
-> The build at `590119e` is already made (WebGL Succeeded, 9,328,875
-> bytes, 0 errors), so this is a one-line start, not a 30-minute one. If
-> `main` has moved since, rebuild with `tools/unity.sh webgl` first.
->
-> **Why this outranks the queue.** Four playtest questions are open and
-> three have been open since Sprint 32, because two sprints running went
-> somewhere else. Sprint 35 changed a great deal of what the game *says*
-> — a new buy-phase card, a first-sighting banner, a rewritten HUD
-> caption, per-species sprites, a scrolling knowledge ribbon — and
-> **none of it has been seen by a human.** The harness explicitly cannot
-> judge any of it: batchmode runs no layout pass, so nothing in the suite
-> can tell legible from illegible. That is exactly the gap the Sprint 33
-> caption fell through.
->
-> **What to watch for, and ask him about:**
-> - Do the round messages land now, or do three surfaces crowd each
->   other? (Debut card 16 s, plain round 7 s, first-sighting banner
->   2.6 s — all guesses.)
-> - Does the 40-round curriculum read as teaching?
-> - Is a one-burst round 40 exciting, or a wall of sprites?
-> - **Is IgA perceptible now that the ribbon finally calls it IgA?**
-> - Can he tell A/E *E. coli* from a generic gut bacterium at board
->   scale? (Known weak pair; the free form has no tell by design.)
+### 1. The biology has not been fact-checked. Do it first.
 
-## Then — what the next sprint is
+Sprint 36 wrote **~40 new sentences of teaching copy** — 25 upgrade
+mechanisms, 8 shop mechanisms, 6 pathogen strategies and 15 "what works"
+lines — and **only one of them has been checked against the literature**
+(the fascin line: Zeyn et al., *Cancers* 2022,
+[doi:10.3390/cancers14112738](https://doi.org/10.3390/cancers14112738)).
 
-**Build the organisms. The gates are down.**
+A literature pass was dispatched and **was stopped by a safety filter
+before it reported** (`[bio]`, request `req_011ChTVv5byRU8FwBJRU77rq`).
+The same filter covers this session, so a fresh session or a different
+model has to do it. **Tell the Director this before he reads the copy** —
+he is a gene writer and has corrected the project's biology repeatedly
+(`verify-biology-against-literature`); handing him unverified prose as if
+it were checked is the one thing that would waste his time.
 
-Sprint 35 closed all four engineering gates that stood in front of
-`ROSTER_EXPANSION_SPEC.md`'s ten, fixed the round-messaging complaint, and
-cleared the correction backlog. What is left in front of new content is a
-Director decision about *which* content, not engineering.
+Everything to check is collected in **`docs/TEACHING_CONTENT.md`**, which
+is generated from the three source files and exists for exactly this. The
+lines flagged there as least certain: the neutrophil Mcl-1 lifespan
+figure, MARCH1 and pMHC-II stability, eosinophil support of plasma cells
+(possibly refuted in 2018), γδ IELs and occludin, KGF-1 in the intestine,
+IL-15 and coeliac disease, and "a cholera vaccine's protection is IgA".
 
-1. **The ten specified organisms** (`ROSTER_EXPANSION_SPEC.md` §1, §3,
-   §4.4). Everything they need now exists: a per-species sprite path, a
-   12-bit barcode with their tags already reserved and verified, a ribbon
-   that scales, a two-form path, and a debut card that can carry a
-   portrait and a warning. Their sprite specs are primitive-level and
-   their warning lines are written.
-2. **Or the shortlist the colonic ruling unlocked**, which is still
-   unranked: *Entamoeba histolytica* first (it answers **two** of the five
-   standing "no answer in the roster" gaps), then *Shigella*,
-   *Campylobacter*, *Trichuris*, *C. difficile*, ETBF.
-3. **Or a playtest sprint**, which is the honest alternative — see below.
+### 2. Then serve the build and let the Director play
 
-**The strongest argument for playtesting first:** four questions are open
-and three of them have been open since Sprint 32, because two sprints in a
-row went on something else. The game now says a great deal more than it
-did; nobody has watched a human read any of it.
+```
+tools/serve_webgl.py        # → http://localhost:8000
+```
+
+The Sprint 36 build is made. **Nothing built this sprint has been seen
+running by a human**, and the harness explicitly cannot help: batchmode
+runs no layout pass, so nothing in 1,146 checks can tell legible from
+illegible.
+
+**What to ask him:**
+
+- **The profile** — is it the right size, is it legible, does it say
+  enough? It is 540 px with four sections.
+- **The reveal pace.** Answers appear at 5 / 20 / 40% knowledge, i.e.
+  one, about three, and about five teaching meetings. Guesses. Does
+  earning them feel like learning, or like being made to wait?
+- **The mechanism line** — does it read as a *different kind* of sentence
+  from the effect above it? That is what the blue and the left rule are
+  for.
+- **Cholera and A/E rounds are harder now** and were deliberately not
+  re-tuned: daughters born on the wall used to lose their species, so
+  every *Vibrio* daughter was a plain gut bacterium with no toxin. Are
+  those rounds still winnable?
+- **Fascin** — buy it on a dendritic-cell niche and watch the node. Can
+  you see one DC holding two or three T cells at once?
+- The four questions from Sprint 35 are still formally open (curriculum
+  as teaching, round 40, IgA perceptible, A/E distinguishable). His
+  Sprint 35 report was "a great play session" and "I love the message
+  setup", which is evidence but not an answer to any of the four.
+
+## What Sprint 36 was
+
+The Director's playtest notes, in full, are in `PLAYTEST_LOG.md`. He
+asked for a pathogen **profile** where the repeated knowledge ladder was,
+click-away to close it, board labels to stop drawing over menus, and the
+**mechanism** behind each upgrade — with fascin-bundled dendrites as the
+worked example. All four shipped. `SPRINT_PLAN.md` has the detail.
+
+### The thing to carry forward above all else
+
+**Writing true teaching copy is an audit, and it found more than any
+harness has.** The profile's rule was "name only what has a real effect
+on *this* species", which meant tracing all eight towers, eight shop rows
+and five knowledge rungs to the code that applies them. That turned up
+**seven places where the game already told the player something it does
+not do**, plus two plain bugs — with thirty-odd harnesses green
+throughout.
+
+Why they were all green: **every harness asserts that a value exists or
+is returned. None asserts that the sentence describing it is true.** A
+description is a claim, and nothing in this project was checking claims.
+That is the ninth instance of the standing pattern and the first where
+the unconsumed value was *a promise to the player*.
+
+The seven are listed in `BACKLOG.md` → "Said but not done". Wording was
+corrected wherever a true sentence existed; **no mechanic was changed to
+match its description**, because each is a balance change to a 40-round
+curriculum tuned with the gap in place. That is a Director decision, and
+it is item 1 in the queue below.
+
+### Two bugs fixed, one of which changes difficulty
+
+1. **Wall-born daughters lost their species.** `SpawnDaughterOnWall`
+   passed only the parent's *class*, and a bare class resolves to the
+   generic — so daughters of *V. cholerae* and A/E *E. coli* were plain
+   gut bacteria: no toxin field, no appetite for inflammation, the wrong
+   sprite, and the wrong antigen on the debris they left. **Knowledge is
+   per species, so a cholera round mostly taught the player about
+   something else.** Fixed; not re-tuned.
+2. **Mucus turnover was hatched "planned"** and told the player buying it
+   did nothing. Wired since Sprint 19. It does need a Crypt — goblet
+   sloughing only fires at crypt lanes — which the row now says.
 
 ## Which machine are you on?
 
@@ -73,138 +113,76 @@ did; nobody has watched a human read any of it.
 | Clone | `C:\Users\lukef\ImmunologyTowerDefense` | `~/Projects/Biotech/ImmunologyTowerDefense` |
 | Shell | PowerShell | fish (scripts are bash, run directly) |
 | Unity | `C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe` | `~/Unity/Hub/Editor/6000.6.4f1/Editor/Unity` |
-| Run harnesses | `Unity.exe -batchmode -quit -projectPath game -executeMethod <X>`, then grep the log | `tools/unity.sh verify` (26 methods) |
+| Run harnesses | `Unity.exe -batchmode -quit -projectPath game -executeMethod <X>`, then grep the log | `tools/unity.sh verify` (27 methods) |
 | Build / serve WebGL | `BuildScript.BuildWebGL`; `powershell -ExecutionPolicy Bypass -File tools\serve_webgl.ps1` | `tools/unity.sh webgl`; `tools/serve_webgl.py` → http://localhost:8000 |
 | Look at sprites | — | `tools/unity.sh SpriteShapeDump.DumpAll` → `_spritedump/` |
-| **Look at the UI tree** | — | `tools/unity.sh UiTreeDump.DumpAll` → `game/Logs/ui_tree.txt` |
+| Look at the UI tree | — | `tools/unity.sh UiTreeDump.DumpAll` → `game/Logs/ui_tree.txt` |
 
 **`git pull` before doing anything.** GitHub is the only sync point.
 **The Windows machine still needs Unity `6000.6.4f1`** (via the Hub, with
 "Web Build Support") before it opens the project.
 
-**State as of this handoff:** `main` at Sprint 35, **26 verify methods /
-983 checks green**, WebGL **Succeeded at 9,328,875 bytes, 0 errors**. The
-local web server **was running** at http://localhost:8000 when this was
-written; restart it with `tools/serve_webgl.py` if it is not.
-
-## What Sprint 35 was
-
-The Director asked for "a big sprint with everything", having first
-settled the one open design question himself:
-
-> *"Make the knowledge hub scrollable with a fade out and have the 5 most
-> recently seen pathogens occupy the visible spaces. A user can browse
-> this way but still has the most useful info available."*
-
-### The thing to carry forward above all else
-
-**The handoff's diagnosis was wrong, and measuring it first is what saved
-the sprint.** The previous handoff said the round caption did not reach a
-pixel and listed three mechanical candidates. A harness that boots the
-real game and reads the live visual tree found the caption **correct in
-every phase** — right text, one element, attached, displayed, renderable.
-
-The defect was that the message was **11 px of dim grey in the corner,
-under two 30 px numbers, four facts run together**. Drawn perfectly.
-Unreadable.
-
-Three things follow, and they are worth more than the code:
-
-1. **The project's standing pattern primed everyone for the wrong
-   answer.** Seven previous defects were "a value produced and never
-   consumed", so the eighth was assumed to be one too. It was a *design*
-   failure wearing the same coat.
-2. **The fix and the "feature I didn't ask for" were the same work.** The
-   surface the message needed is §4.2's debut card.
-3. **The new harness explicitly cannot catch this class of bug.**
-   `UiProbe` sees the tree; batchmode runs no layout pass, so nothing
-   sees pixels. An eye on a real build is still load-bearing, and the
-   next person should not read a green suite as covering it.
-
-### What shipped
-
-- **`UiProbe` + `UiNames`** — the live visual tree by name from the Editor
-  assembly: what an element says, and whether anything hides it. The
-  missing half of the harness, with its limits documented in
-  `INTERFACE.md`.
-- **`RoundBannerView`** — every buy phase names the round and its vehicle
-  at 22 px; a debut round adds the sprite at 86 px, the name, and **the
-  one thing that will not work**, stated as a negative. Plus the §4.5
-  first-sighting banner.
-- **All four gates**: barcode → 12 bits (the ten unbuilt tags reserved in
-  `SpeciesRoster.ReservedAntigens` and verified as part of the whole 16),
-  `SpriteShapes.ForSpecies`, the five-slot scrolling ribbon, and
-  `PathogenForm`.
-- **Three live bugs**, all the same shape — two lists kept in agreement by
-  hand. The worst is below.
-- **Corrections**: *V. cholerae* swims straight (measured: +0.75 cells
-  wallward for a steerer, −0.30 for it), the §1d applicability flag,
-  §4a's parasite class, two `PATHOGEN_ROSTER` overstatements, the
-  eukaryote hue, and `INTERFACE.md`'s Sprint 22–31 backfill.
-
-### The bug most likely to matter to the Director
-
-**The knowledge ladder has been calling secretory IgA "Complement" since
-Sprint 25**, in the expanded ladder and the unlock ribbon both.
-
-Put beside two facts already on file — IgA's `Built` flag stayed false for
-a sprint after it shipped, so the HUD called a running mechanic "planned";
-and the Sprint 22 "IgA was never perceived" miss was diagnosed as round
-design — there is now a third, duller explanation on the table: **the
-surface that announces IgA has never once said its name.** That has to be
-ruled out before the round-design diagnosis gets another sprint.
+**New environment trap, hit this sprint:** the Unity Personal licence
+lapses if the Hub has not been opened for a few weeks, and batchmode then
+reports CRASH for *every* method, which looks like a broken project.
+`CLAUDE.md` → Linux machine has the tell and the one-minute fix.
 
 ## Open, in priority order
 
-Full detail in `BACKLOG.md` → "Open after Sprint 35".
+Full detail in `BACKLOG.md` → "Open after Sprint 36".
 
-1. **Four playtest questions**, three of them two sprints old: does the
-   40-round curriculum read as teaching; is a one-burst round 40 exciting
-   or a wall of sprites; is IgA perceptible **now that it is called
-   IgA**; and do the three new messaging surfaces land or crowd?
-2. **The ten organisms**, or the unranked colonic shortlist.
-3. **Nothing asserts on UI layout.** The defect this sprint fixed lives
-   exactly in that gap. A play-mode harness or a screenshot diff is a
-   sprint of its own; until then, look at the build.
-4. **"Shed antigen" is designed, unbuilt, and now has a reason to wait** —
-   its only emitter would be *Giardia*. It belongs to the sprint that
-   builds *Giardia*.
-5. **Nontyphoidal *Salmonella* should lead its own sprint** — it changes
-   §4a's advance rules.
-6. Tuning guesses that need eyes: the banner dwell times (7 s / 16 s), and
-   whether free A/E *E. coli* is too close to the generic bean at 20 px.
+1. **Fact-check `TEACHING_CONTENT.md`** (above), then the Director's red
+   pen on it. Round messages are untouched and waiting for the voice
+   those lines set.
+2. **The "said but not done" table** — build the mechanic or retire the
+   claim, row by row. Row 1 first: the "Harden vs viral entry" shop row
+   sells something it does not do, and there is no honest rewording that
+   keeps its name.
+3. **The ten organisms** (`ROSTER_EXPANSION_SPEC.md`) or the colonic
+   shortlist (*Entamoeba* first). Each now needs a profile — strategy,
+   up to three answers, a warning — as part of its definition of done.
+4. **Nothing asserts on UI layout.** Unchanged since Sprint 35, and this
+   sprint added three more surfaces that only an eye can judge.
+5. Re-tune cholera and A/E rounds **after** he has played them, not
+   before.
+6. `AdaptiveUnitTuning.DcDebrisBiteReduction` is now written by nothing.
+   Kept at zero for harnesses; delete it with the next pass.
 
 ## Traps worth carrying forward
 
-- **Measure before you believe a handoff — including this one.** The last
-  one named three candidates for a bug and all three were wrong. It was
-  written in good faith by a session that had the same information you do.
-- **A green harness is not a working feature, and now: a correct tree is
-  not a readable screen.** Eight defects have come from asking "is this
-  value consumed?". The ninth came from asking it and getting *yes*.
-- **`GameBootstrap` creates many ROOT GameObjects.** A harness that
-  destroys only its own bootstrap object leaves an entire parallel game in
-  the scene, and the next `FindFirstObjectByType` returns the stale one
-  while `UiProbe` answers for the newest tree. The tell is a pass/fail
-  pattern where the first boot works and every later one does not.
-  `Sprint35Verification.Booted` records the scene's roots and takes down
-  everything that appeared.
-- **A cache of "what is on screen" that starts out disagreeing with what
-  IS on screen turns into a write that never happens.** The ribbon's left
-  fade was visible from construction with its flag false, so the first
-  update saw no change to make. Initialise the cache against reality.
-- **Inside a filled shape, the only contrast is darkness** — a white ring
-  painted into an opaque body is invisible. And **a tell must be large and
-  bright or it is noise at 20 px**. Both were found by dumping the raster
-  and looking at it, which took two minutes and should be the default.
-- **A harness threshold near its expected value is a coin flip.** The
-  *Vibrio* drift check first asserted `|drift| < 0.25` against a measured
-  −0.30 and failed on a *correct* implementation; an unbiased walk from a
-  near-wall spawn drifts away from the wall, which is the signature, not a
-  fault. Assert the claim ("does not aim at the wall"), not a symmetric
-  tolerance nobody derived.
+- **A green harness is not a true sentence.** The newest one: a
+  description of a mechanic is a claim nobody was checking. If you add
+  player-facing text this sprint, trace the value it describes to the
+  line that reads it — `grep` for the field name and look at how many
+  call sites come back. `FlushResistance` returns exactly one: its own
+  declaration, after six species set it and a warning promised it.
+- **Measure before you believe a handoff — including this one.**
 - **Replace a harness check that owns a decision; do not edit it.**
-  `Sprint29Verification` asserted `BarcodeBits == 10`, so a correct
-  widening would have had to edit the test to pass. It now derives the
-  width from the Hamming sphere-packing bound — a necessary condition, so
-  it cannot falsely fail. Fifth instance.
+  `Sprint18Verification` asserted that DC upgrade row 2 is the
+  debris-bite row. The Director replaced that row, so the check was
+  rewritten rather than renumbered. **Sixth instance.** Its replacement
+  buys through the catalog's own cap, because "and no further" is a claim
+  about the cap and the harness's own `Buy()` helper passes cap 0.
+- **A harness that rejects your change may be right.**
+  `Sprint35Verification` failed the rewritten A/E *E. coli* warning for
+  no longer being phrased as a negative — §4.3's rule, asserted as a
+  property of the text rather than a spot check. The warning was
+  rewritten again, and the rule held.
+- **In batchmode `Time.unscaledDeltaTime` is zero**, so anything that
+  waits for an animation never arrives. The profile first read the
+  knowledge card's eased number and saw 0% forever. The fix was not a
+  harness workaround: a profile should state what is *known*, which is
+  the ledger, not what the card has finished animating to.
+- **Assert on text that is unique to the thing you are asserting
+  about.** "The answer is not on screen yet" was first checked by the
+  answer's title, and "Secretory IgA" is both an answer and a rung chip.
+- **`GameBootstrap` creates many ROOT GameObjects.** A harness that
+  destroys only its own bootstrap object leaves an entire parallel game
+  in the scene. `Sprint36Verification.Booted` records the scene's roots
+  and takes down everything that appeared, same as Sprint 35's.
+- **UI Toolkit paints siblings in order, so a dock's index under the root
+  *is* its depth.** The organ tags drew over every menu because they were
+  added to the float layer after the panels. There is now a
+  `world-label-layer` as the first dock, and the rule is in
+  `UI_STYLE_GUIDE.md`: a thing that annotates the board is never in the
+  float layer.

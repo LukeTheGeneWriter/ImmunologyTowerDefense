@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using ImmunologyTD.Economy;
@@ -32,6 +33,10 @@ namespace ImmunologyTD.UI
         {
             public ShopItem Item;
             public string Name, Short, Effect;
+            /// <summary>Sprint 36: the mechanism behind the row, shown in
+            /// the hover card under the effect. Same idea as
+            /// <c>ProgenitorUpgradeCatalog.Row.Mechanism</c>.</summary>
+            public string Why;
             public bool Real;
             public IconRecipe Icon;
         }
@@ -40,12 +45,19 @@ namespace ImmunologyTD.UI
         {
             new Entry { Item = ShopItem.CytokineSensingUpgrade, Name = "Cytokine sensing", Short = "Cytokine\nsensing", Real = true,
                 Effect = "Sharpens every unit's pull toward infection.",
+                Why = "Cells follow chemokine gradients through G-protein-coupled receptors. A more sensitive cell can follow a fainter trail.",
                 Icon = (b, s) => UiTheme.Layer(b, SpriteShapes.IconWaves, Palette.CytokineHot, s) },
-            new Entry { Item = ShopItem.BarrierMucusTurnover, Name = "Mucus turnover", Short = "Mucus\nturnover",
-                Effect = "Flush pathogens stuck at the gut wall back into the lumen.",
+            // Sprint 36: Real was never set, so this tile has been hatched
+            // "Planned: buying spends ATP but does nothing yet" while wired
+            // since Sprint 19. It does need a crypt -- goblet sloughing
+            // only fires at crypt lanes -- and the text now says so.
+            new Entry { Item = ShopItem.BarrierMucusTurnover, Name = "Mucus turnover", Short = "Mucus\nturnover", Real = true,
+                Effect = "Your crypts flush a wider stretch of wall, and recharge sooner. Needs at least one Crypt.",
+                Why = "Goblet cells release MUC2 mucin, which swells into a gel on contact with water. A burst of it carries away whatever is stuck to the wall.",
                 Icon = (b, s) => UiTheme.Layer(b, SpriteShapes.IconDroplet, new Color(0.55f, 0.82f, 0.96f), s) },
             new Entry { Item = ShopItem.HostDsRnaSensor, Real = true, Name = "Host dsRNA sensor", Short = "dsRNA\nsensor",
-                Effect = "Infected host cells self-destruct and call dendritic cells.",
+                Effect = "A virus-infected cell can notice the virus and self-destruct cleanly, leaving a little antigen behind.",
+                Why = "Long double-stranded RNA does not occur in a healthy cell. The sensors RIG-I and MDA5 detect it and raise the alarm.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.HostCellInfectedViral, Palette.HostInfectedViral, s, 0.85f);
@@ -53,6 +65,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.HostReducedViralEntry, Real = true, Name = "Harden vs viral entry", Short = "Block viral\nentry",
                 Effect = "A virion is less likely to get inside a host cell.",
+                Why = "Interferon switches on hundreds of genes in a cell and its neighbours. Several of them block a virus at the door, before it can uncoat.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.HostCell, Palette.HostHealthy, s, 0.85f);
@@ -61,6 +74,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.HostBacterialResistance, Real = true, Name = "Glycocalyx (MUC17)", Short = "Glyco-\ncalyx",
                 Effect = "Host cells take less damage from a grazing bacterium.",
+                Why = "MUC17 mucins stand on the microvilli like a dense brush. A bacterium cannot reach the membrane beneath it.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.HostCell, Palette.HostHealthy, s, 0.85f);
@@ -68,7 +82,8 @@ namespace ImmunologyTD.UI
                     UiTheme.Layer(b, SpriteShapes.IconBlock, new Color(0.85f, 0.12f, 0.16f), s, 0.55f, 0.18f, -0.18f);
                 } },
             new Entry { Item = ShopItem.ComplementBaseline, Real = true, Name = "Complement", Short = "Comple-\nment",
-                Effect = "Raises baseline C3 in the gut: arrivals get coated and marked for a phagocyte.",
+                Effect = "Raises baseline C3 in the tissue: your cells kill free pathogens faster on contact.",
+                Why = "C3 sticks to any surface that lacks the host's own protective proteins. Phagocytes carry receptors for it and eat what it marks.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.LargeBacterium, Palette.Bacterium, s, 0.80f);
@@ -76,6 +91,7 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.Crypt, Name = "Crypt", Short = "Crypt", Real = true,
                 Effect = "A stem-cell niche at the gut wall. Nearby tissue regrows faster.",
+                Why = "Lgr5 stem cells at the base of each crypt divide about once a day. Their daughters climb the villus and renew the whole lining in under a week.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.Crypt, Palette.CryptPocket, s);
@@ -83,12 +99,20 @@ namespace ImmunologyTD.UI
                 } },
             new Entry { Item = ShopItem.MCellSampling, Name = "M-cell sampling", Short = "M-cell\nsampling", Real = true,
                 Effect = "The Peyer's patch samples pathogens in the gut and hands antigen to dendritic cells.",
+                Why = "M cells have no brush border. They carry particles across the wall whole, into a pocket where dendritic cells are waiting.",
                 Icon = (b, s) =>
                 {
                     UiTheme.Layer(b, SpriteShapes.PeyerDome, Palette.PeyerDome, s, 1f, 0f, 0.12f);
                     UiTheme.Layer(b, SpriteShapes.MCell, Palette.MCell, s, 0.42f, 0f, -0.06f);
                 } },
         };
+
+        /// <summary>Sprint 36: every shop row's (name, effect, mechanism),
+        /// for the text audit and for docs/TEACHING_CONTENT.md.</summary>
+        internal static IEnumerable<(string name, string effect, string why)> TeachingText()
+        {
+            for (int i = 0; i < Items.Length; i++) yield return (Items[i].Name, Items[i].Effect, Items[i].Why);
+        }
 
         private sealed class TileView
         {
@@ -103,7 +127,7 @@ namespace ImmunologyTD.UI
 
         private readonly TileView[] tiles = new TileView[Items.Length];
         private readonly VisualElement tooltip;
-        private readonly Label tipTitle, tipEffect, tipNext, tipAction;
+        private readonly Label tipTitle, tipEffect, tipWhy, tipNext, tipAction;
         private int tipIndex = -1;
 
         private ShopLedger shop;
@@ -134,7 +158,7 @@ namespace ImmunologyTD.UI
             // The tooltip floats above the tray, positioned per hovered tile.
             tooltip = UiTheme.Card(8);
             tooltip.style.position = Position.Absolute;
-            tooltip.style.width = 270;
+            tooltip.style.width = 300;
             tooltip.style.bottom = Length.Percent(100);
             tooltip.style.marginBottom = 10;
             tooltip.pickingMode = PickingMode.Ignore;
@@ -146,7 +170,14 @@ namespace ImmunologyTD.UI
             tipNext.style.marginTop = 6;
             tipAction = UiTheme.Text("", 12, UiTheme.Accent, Weight.Black);
             tipAction.style.whiteSpace = WhiteSpace.Normal;
-            tooltip.Add(tipTitle); tooltip.Add(tipEffect); tooltip.Add(tipNext); tooltip.Add(tipAction);
+            tipWhy = UiTheme.Text("", 11, UiTheme.AccentLip);
+            tipWhy.name = UiNames.ShopMechanism;
+            tipWhy.style.whiteSpace = WhiteSpace.Normal;
+            tipWhy.style.marginTop = 6;
+            tipWhy.style.paddingLeft = 6;
+            tipWhy.style.borderLeftWidth = 3;
+            tipWhy.style.borderLeftColor = UiTheme.Accent;
+            tooltip.Add(tipTitle); tooltip.Add(tipEffect); tooltip.Add(tipWhy); tooltip.Add(tipNext); tooltip.Add(tipAction);
             Root.Add(tooltip);
             UiTheme.Show(tooltip, false);
         }
@@ -255,6 +286,8 @@ namespace ImmunologyTD.UI
             int lvl = shop.LevelOf(e.Item);
             tipTitle.text = lvl > 0 ? $"{e.Name}  ·  Lv {lvl}" : e.Name;
             tipEffect.text = e.Effect;
+            tipWhy.text = e.Why ?? "";
+            UiTheme.Show(tipWhy, !string.IsNullOrEmpty(e.Why));
             tipNext.text = $"{(lvl > 0 ? "Next level" : "Price")}: {shop.NextPrice(e.Item)} ATP";
             tipAction.text = e.Real ? "Click to buy" : "Planned: buying spends ATP but does nothing yet.";
             tipAction.style.color = e.Real ? UiTheme.Accent : UiTheme.InkDim;

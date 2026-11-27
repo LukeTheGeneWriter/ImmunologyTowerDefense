@@ -2743,3 +2743,46 @@ ribbon does not churn mid-round.
   independently.
 - `HudView`'s buy-phase caption no longer carries the tagline;
   `RoundBannerView` does.
+
+## Sprint 36 changes — the game explains itself
+
+### `ImmunologyTD.Pathogens`
+
+- `SpeciesProfile` gains `string Kind`, `string Strategy`,
+  `SpeciesCounter[] Counters`.
+- `readonly struct SpeciesCounter { Title, Why, RevealPercent }`.
+- `SpeciesRoster.MaxCounters` (3), `CounterRevealPercent` ({5, 20, 40}),
+  `CountersRevealedAt(species, knowledgePercent)`.
+- `PathogenSpawner.SpawnDaughterOnWall` passes `speciesOverride:
+  parent.Species`. **A daughter is the parent's species, not its class's
+  generic.**
+- Two `Warning` strings changed (intracellular bacterium, A/E *E. coli*).
+
+### `ImmunologyTD.Adaptive`
+
+- `INodeVisitor.MaxConcurrentPairings { get; }` — **new interface
+  member; every implementer must add it.** Must never exceed the
+  presentations the visitor has left.
+- `LymphNode.ActivePairsOf(INodeVisitor)`. `INodeVisitor.Frozen` now means
+  "holds at least one docking", and is cleared only when the last resolves.
+- `AdaptiveUnitTuning.DcDockBonus`, `DcConcurrentDocks(t)` = 1 + bonus.
+  `DcDebrisBiteReduction` is no longer written by any upgrade.
+- `ProgenitorUpgrades.DcDocksPerLevel` (1) replaces `DcBiteCutPerLevel`.
+
+### `ImmunologyTD.UI`
+
+- `ProgenitorUpgradeCatalog.Row` constructor is now `(name, effect,
+  mechanism, fieldLabel, basePrice, cap)`.
+- `BuyRow(name, effect, cap, onBuy, mechanism = null)`; `BuyRow.Mechanism`.
+- `UpgradeAudit.RowInfo` gains `Effect`, `Mechanism`;
+  `UpgradeAudit.ShopRows()`.
+- `UiTextAudit.FindUnrenderable` now covers mechanisms, shop text and
+  every profile string.
+- `UiController`: `KnowledgeOpenProfile(species)`,
+  `KnowledgeCloseProfile()`, `KnowledgeProfileOpen`, `RefreshPanels()`,
+  static `ProfileClosesOnPress(open, overRibbon, overProfile)`.
+- `UiNames`: `UpgradeMechanism`, `ShopMechanism`, `LabelLayer`,
+  `FloatLayer`, `Profile`, `ProfileTitle`, `ProfileKind`,
+  `ProfileStrategy`, `ProfileWarning`, `ProfileUnmet`, `ProfileCounter(i)`.
+- `WorldLabelView` and `MarrowReconvertTag` are parented to the label
+  layer. `KnowledgeView`'s expanded ladder (`BuildExpandedRow`) is gone.

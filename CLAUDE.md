@@ -102,6 +102,15 @@ required are **obsolete**; a plain `rm` or `git` command works normally.
   `error CS`), not the exit code. Shorthands: `tools/unity.sh verify`
   (BootstrapSmoke + every `*Verification.RunAll`), `tools/unity.sh webgl`.
   The Editor must be closed on the project first — Unity locks it.
+- **The Unity Personal licence lapses if the Hub has not been opened for
+  a few weeks.** Batchmode then exits 198 with "No valid Unity Editor
+  license found" and `tools/unity.sh` reports CRASH for *every* method —
+  which looks like a broken project, not a licence. The tell is
+  `LicenseGroupOfflineValidityPeriodIsExpired` in
+  `~/.config/unity3d/Unity/Unity.Licensing.Client.log`. Fix: start
+  `unityhub` (it stays signed in) and wait for
+  `~/.config/unity3d/Unity/licenses/UnityEntitlementLicense.xml` to be
+  rewritten, under a minute. Hit on 2026-11-27.
 - **WebGL testing:** `tools/serve_webgl.py [--port 8000]`, the Python
   counterpart of `serve_webgl.ps1` (same gzip `Content-Encoding` handling).
 - `tools/setup_unity_project.ps1` is Sprint 0 history (created `game/`);

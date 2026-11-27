@@ -1317,3 +1317,48 @@ organisms are down.
   could not hold the sixteen organisms the roster is heading for), and
   the test harness can finally read the screen -- 94 new checks, 983
   across the project, all green.
+
+## Sprint 36 -- 2026-11-27
+Click a pathogen and it tells you about *that* pathogen, and every
+upgrade now says why it works.
+
+- **Pathogen profiles.** Clicking a card in the knowledge strip used to
+  open the same ladder every time. It now opens that organism's profile:
+  what it is, **its strategy**, and the one thing that will not work.
+  - **What works against it is hidden until your immune system learns
+    it.** One teaching meeting in the lymph node reveals the first
+    answer, about three reveal the second, about five the third. Until
+    then the line says an answer exists and what will earn it.
+  - A pathogen you have not met yet says so, and nothing else.
+  - The ladder is still there, as five small chips along the bottom of
+    the profile. What each rung *does* is now said on the ribbon when you
+    earn it.
+- **It closes when you click somewhere else.** Also Esc, its own close
+  button, or a click on the same card. Clicking a different card switches
+  profile.
+- **Board labels no longer sit on top of menus.** "LYMPH NODE", "BONE
+  MARROW", the marrow price chip and the three band tabs are now drawn
+  beneath every panel.
+- **Every upgrade explains its biology.** Under each upgrade's effect is a
+  second, blue-ruled line with the mechanism: *"Fascin bundles actin
+  filaments into the stiff cores of dendrites, spreading the cell's
+  surface so that more T cells can touch it at once."* All 25 tower
+  upgrades have one, and the eight shop rows show theirs on hover.
+- **New dendritic-cell upgrade: Fascin-bundled dendrites.** A dendritic
+  cell in the lymph node can dock with two, then three helper-T cells at
+  the same time, so a cargo of antigen is presented in under half the
+  time. It replaces "Limited lysosomal proteolysis", whose only benefit
+  went to a different cell.
+- **Fixed: daughters of *Vibrio cholerae* and A/E *E. coli* were born as
+  plain gut bacteria.** Every bacterium that divided on the wall lost its
+  species, so its offspring had no toxin, no taste for inflammation, the
+  wrong picture, and taught your immune system about the wrong organism.
+  They now breed true. **Expect cholera and A/E rounds to be harder.**
+- **Fixed: Mucus turnover was marked "planned"** and told you buying it
+  did nothing. It has worked since Sprint 19 — but only once you own a
+  Crypt, which it now says.
+- **Some things the game told you were not true, and now are.** Writing
+  the profiles meant checking every defence against the code, and seven
+  descriptions did not match what happens. The wording is corrected where
+  a true sentence was available; the list of the rest is in the backlog
+  for a decision.

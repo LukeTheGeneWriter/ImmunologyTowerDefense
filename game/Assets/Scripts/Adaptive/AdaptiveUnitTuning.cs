@@ -32,8 +32,16 @@ namespace ImmunologyTD.Adaptive
         public int DcPresentationsBonus;
         /// <summary>Extra fine tiles a DC patrols per tick.</summary>
         public int DcFineTilesBonus;
-        /// <summary>Subtracted from a DC's debris bite (smaller bite).</summary>
+        /// <summary>Subtracted from a DC's debris bite (smaller bite).
+        /// **Unwritten since Sprint 36** -- the row that set it ("Limited
+        /// lysosomal proteolysis") was replaced by fascin-bundled dendrites
+        /// (Director, 2026-11-27). Kept, at zero, because
+        /// <see cref="DcDebrisSamplePerBite"/> is still the one place the
+        /// bite is computed and a harness may still set it.</summary>
         public float DcDebrisBiteReduction;
+        /// <summary>Sprint 36: extra helper-T cells a DC can dock with at
+        /// once in the node, on top of the one it always could.</summary>
+        public int DcDockBonus;
         /// <summary>Extra Hamming distance a helper-T's pairing tolerates.</summary>
         public int MatchDistanceBonus;
         /// <summary>Seconds cut from a helper-T's lifespan.</summary>
@@ -58,6 +66,9 @@ namespace ImmunologyTD.Adaptive
 
         public static int PresentationsPerCargo(AdaptiveUnitTuning t) =>
             AdaptiveTuning.DcPresentationsPerCargo + (t?.DcPresentationsBonus ?? 0);
+
+        /// <summary>How many T cells a DC from this tower holds at once.</summary>
+        public static int DcConcurrentDocks(AdaptiveUnitTuning t) => 1 + (t?.DcDockBonus ?? 0);
 
         public static int DcFineTilesPerTick(AdaptiveUnitTuning t) =>
             AdaptiveTuning.DcFineTilesPerTick + (t?.DcFineTilesBonus ?? 0);

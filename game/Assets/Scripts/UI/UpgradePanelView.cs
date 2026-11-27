@@ -37,7 +37,7 @@ namespace ImmunologyTD.UI
         {
             Root = UiTheme.Card(10);
             Root.style.position = Position.Absolute;
-            Root.style.width = 360;
+            Root.style.width = 400;   // Sprint 36: 360 -> 400, the mechanism line needs the measure
             parent.Add(Root);
 
             var head = new VisualElement();
@@ -106,7 +106,8 @@ namespace ImmunologyTD.UI
                 int row = i;                       // captured per row, not per frame
                 var entry = catalog[i];
                 var buyRow = new BuyRow(entry.Name, entry.Effect, entry.Cap,
-                    () => marrow?.UpgradeTower(slotIndex, row, entry.BasePrice, entry.Cap));
+                    () => marrow?.UpgradeTower(slotIndex, row, entry.BasePrice, entry.Cap),
+                    entry.Mechanism);
                 rows.Add(buyRow);
                 if (i > 0) rowHost.Add(UiTheme.Divider());
                 rowHost.Add(buyRow.Root);

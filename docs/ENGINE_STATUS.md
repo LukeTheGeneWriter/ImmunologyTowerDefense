@@ -1908,3 +1908,52 @@ needed `Awake()`-driven initialization. Any future headless harness that
 needs a component's `Awake()`-built state should either call an explicit
 init method directly or use a lazy-init guard like `PrefabPool.EnsurePool()`
 now does, not assume `AddComponent` alone is enough.
+
+## Sprint 36 — profiles, mechanisms, fascin
+
+**Suite: 27 methods, 1,146 checks, all green** (was 26 / 983).
+`Sprint36Verification`: 160 checks in ten parts. WebGL **Succeeded at
+9,350,717 bytes, 0 errors**.
+
+### What exists now
+
+- **`SpeciesProfile.Kind / Strategy / Counters`** and `SpeciesCounter`
+  (`Pathogens/PathogenSpecies.cs`) — the profile's content, beside the
+  `Warning` it complements. `SpeciesRoster.CounterRevealPercent` is the
+  5 / 20 / 40 schedule; `CountersRevealedAt` is the pure function.
+- **The profile panel** in `KnowledgeView`, replacing the expanded
+  ladder. It reads the **ledger**, not the card's animated number, and
+  keeps the best knowledge it has seen per species so a revealed line is
+  never hidden again.
+- **Click-away** in `UiController.HandleClickAway`, decided by the pure
+  `ProfileClosesOnPress(open, overRibbon, overProfile)`.
+- **`world-label-layer`**, the first dock under the root.
+- **`ProgenitorUpgradeCatalog.Row.Mechanism`** (a required constructor
+  argument) and `ShopView.Entry.Why`; shown by `BuyRow` and the shop hover
+  card.
+- **Multi-docking in `LymphNode`.** `INodeVisitor.MaxConcurrentPairings`;
+  `FormPairs` fills a visitor's free docks instead of skipping a frozen
+  one; a visitor is released only when its last docking resolves.
+  `AdaptiveUnitTuning.DcDockBonus` is written by DC upgrade row 2.
+
+### Behaviour changes a player will feel
+
+- **Wall-born daughters keep their species** (`PathogenSpawner.
+  SpawnDaughterOnWall`). *Vibrio* daughters now lay toxin and A/E
+  *E. coli* daughters now divide faster on inflammation. Both rounds get
+  harder, and both now teach the right species. **Not re-tuned.**
+- **Mucus turnover is no longer hatched "planned".**
+- DC upgrade row 2 does something different. A save or habit that bought
+  "Limited lysosomal proteolysis" now buys docks.
+
+### Known and not fixed
+
+The seven rows of `BACKLOG.md` → "Said but not done". In one line: the
+viral-entry shop row acts on the wrong organism, `FlushResistance` is read
+by nothing, and *Vibrio*'s and rotavirus's signature traits are thinner
+in code than in the roster doc.
+
+### Not verified by anything
+
+No human has seen the profile, the mechanism lines or the re-layered
+labels on a build. Batchmode runs no layout pass.

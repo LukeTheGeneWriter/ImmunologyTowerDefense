@@ -1461,3 +1461,65 @@ report in `PLAYTEST_LOG.md`.
 **Still unanswered after this playtest**, because the session went on the
 messaging gap: does the 40-round curriculum read as teaching, is a one-burst
 round 40 exciting or a wall of sprites, and is IgA perceptible now.
+
+## Said but not done — opened by Sprint 36 (2026-11-27)
+
+The game's own words and its code disagree in seven places. Found by the
+code audit that the pathogen profiles forced (every "what works" line had
+to be true of the build, so every defence was traced to the line that
+applies it). **Each is the project's standing pattern — a value produced
+and never consumed — and none was visible to any harness, because each
+harness checks that the value exists.** Spot-checked by grep before being
+written down.
+
+| # | What the game says or the design specifies | What the code does |
+|---|---|---|
+| 1 | **"Harden vs viral entry"** — "a virion is less likely to get inside a host cell" | `HostDefence.ViralEntryMultiplier` is read at exactly one site, the **intracellular-bacterium** entry roll (`PathogenAgent.cs`, `StepIntracellular`). Neither virus entry roll reads it. The row does nothing against viruses and quietly works against a different organism. |
+| 2 | **A/E *E. coli* resists flushing** (`FlushResistance = 2.2`, the pedestal) | `FlushResistance` is read by **nothing**. `AnchorsWhenAdhered` only swaps the sprite. Sloughing and IgA act on it at full strength. |
+| 3 | **Neutralising antibodies (20%)** — "a known pathogen sticks to the gut wall less" | The adhesion roll has no knowledge term. The rung only licenses the B-cell tower's coating in tissue. |
+| 4 | **Complement** — arrivals are "coated and marked for a phagocyte" | A flat damage multiplier on contact kills in tissue. There is no opsonised state. |
+| 5 | **dsRNA sensor** — infected cells "call dendritic cells" | Nothing attracts a DC. The kill leaves a small antigen-tagged debris pile. Also: the roll is made once per rendered frame, so its rate depends on frame rate. |
+| 6 | ***Vibrio cholerae*** — subverted cells stop doing the player's work; the damage feeds the organism (`PATHOGEN_ROSTER.md`) | The toxin field does one thing: plaques over it charge up to 80% faster. After a breach it grazes and kills like any gut bacterium. `NeverEntersCells` is read only by the UI. |
+| 7 | **Rotavirus** — tropism confined to the villus tip; "a dose of two" | Only the *first* infection after a breach is confined; budded virions infect anywhere. Crowd weight 1.9 speeds plaque seeding but charging still needs three members. |
+
+Also found: neutrophil degranulation does 3 damage to a 10-health cell, so
+it only kills a cell that is already hurt (the comment says "kills
+outright"); and `ShopTuning` / `ShopLedger` headers still describe every
+row as a placeholder.
+
+**What Sprint 36 did about it:** made the *words* true wherever a true
+sentence existed (the two warnings, the NeutAb and IgA rung lines, the
+Complement and dsRNA shop lines), fixed the two that were plain defects
+with no design question in them (Mucus turnover hatched "planned" while
+wired since Sprint 19; wall-born daughters losing their species), and
+wrote every profile line against the build rather than the design.
+
+**What it did not do:** change a mechanic to match its description. Each
+of 1, 2, 3, 6 and 7 is a balance change to a 40-round curriculum tuned
+with the gap in place, and whether to build the mechanic or retire the
+claim is a design decision. Row 1 is the one with no honest wording
+available: the shop still says "viral entry".
+
+## Open after Sprint 36 (2026-11-27)
+
+1. **The "said but not done" table above** — build the mechanic or retire
+   the claim, row by row. Recommended order: row 1 (the shop row sells
+   something it does not do), then row 2 (A/E *E. coli* has one live trait
+   where the roster promises three), then row 3.
+2. **The Director's red pen on `TEACHING_CONTENT.md`.** Every profile and
+   mechanism line is a first draft. Round messages are untouched and wait
+   for the voice to be set.
+3. **Playtest, eyes only:** is the profile legible and the right size; does
+   the mechanism line read as a different kind of sentence from the
+   effect; do the reveal thresholds (5 / 20 / 40%) arrive at a pace that
+   feels like learning; are cholera and A/E rounds still winnable now
+   that daughters breed true.
+4. **The four Sprint 35 playtest questions were not answered in so many
+   words** (curriculum as teaching, round 40, IgA perceptible, A/E
+   *E. coli* distinguishable). The Director's report was "a great play
+   session" and "I love the message setup".
+5. **The ten organisms** and the colonic shortlist — still next in line,
+   and now each needs a profile (strategy, three answers, a warning) as
+   part of its definition of done.
+6. `DcDebrisBiteReduction` is now written by nothing. Kept at zero for
+   harnesses; delete it with the next pass over `AdaptiveUnitTuning`.

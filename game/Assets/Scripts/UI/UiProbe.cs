@@ -29,6 +29,20 @@ namespace ImmunologyTD.UI
         public const string SightingBanner = "sighting-banner";
         public const string SightingBannerName = "sighting-banner-name";
 
+        // Sprint 36.
+        public const string UpgradeMechanism = "upgrade-mechanism";
+        public const string ShopMechanism = "shop-mechanism";
+        public const string LabelLayer = "world-label-layer";
+        public const string FloatLayer = "float-layer";
+        public const string Profile = "pathogen-profile";
+        public const string ProfileTitle = "pathogen-profile-title";
+        public const string ProfileKind = "pathogen-profile-kind";
+        public const string ProfileStrategy = "pathogen-profile-strategy";
+        public const string ProfileWarning = "pathogen-profile-warning";
+        public const string ProfileUnmet = "pathogen-profile-unmet";
+        /// <summary>One "what works" line in the profile, by position.</summary>
+        public static string ProfileCounter(int i) => "pathogen-profile-counter-" + i;
+
         public const string KnowledgeCard = "knowledge-card";
         public const string KnowledgeViewport = "knowledge-viewport";
         public const string KnowledgeStrip = "knowledge-strip";

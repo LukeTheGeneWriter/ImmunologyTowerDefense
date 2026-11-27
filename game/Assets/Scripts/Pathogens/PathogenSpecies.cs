@@ -255,6 +255,44 @@ namespace ImmunologyTD.Pathogens
         /// </summary>
         public string Warning;
 
+        // -- Sprint 36: the profile ------------------------------------
+
+        /// <summary>What kind of thing it is, in a handful of words, for
+        /// the profile's subtitle: "Virus · hides inside your cells".</summary>
+        public string Kind;
+
+        /// <summary>
+        /// **How it wins**, in two or three sentences a student can read
+        /// in the middle of a round. Shown from the first sighting.
+        ///
+        /// Director, 2026-11-27: "We'll explain pathogen strategies and
+        /// what upgrades work well against them so we can highlight the
+        /// beauty of human immunology and a student can see why we have
+        /// certain features of our immune systems." So the strategy is
+        /// written as the PROBLEM, and <see cref="Counters"/> as the parts
+        /// of the immune system that exist because of problems like it.
+        ///
+        /// Same rule as <see cref="Warning"/>: every clause names
+        /// something the code actually does. First-draft copy awaiting the
+        /// Director's red pen -- docs/TEACHING_CONTENT.md.
+        /// </summary>
+        public string Strategy;
+
+        /// <summary>
+        /// **What works against it**, revealed one line at a time as this
+        /// species' knowledge rises (<see cref="SpeciesCounter.RevealPercent"/>).
+        /// The positive half that <see cref="Warning"/> deliberately
+        /// withholds at the debut -- §4.3's "a positive hint deletes the
+        /// puzzle" still holds on the debut card; here the answer is
+        /// something the player's immune system has to EARN.
+        ///
+        /// At most <see cref="SpeciesRoster.MaxCounters"/>. Each must name
+        /// a tower, shop row or rung that has a real effect on THIS
+        /// species in code, which Sprint36Verification cannot check and a
+        /// reviewer must.
+        /// </summary>
+        public SpeciesCounter[] Counters;
+
         /// <summary>
         /// **An applicability flag, not a multiplier** (BACKLOG, from the
         /// Giardia antigen pass). §1d's PRR -> immunogenic-apoptosis
@@ -297,6 +335,22 @@ namespace ImmunologyTD.Pathogens
         public bool SwimsStraight;
     }
 
+    /// <summary>Sprint 36: one "what works against it" line in a pathogen's
+    /// profile -- the defence by the name the player sees it under
+    /// elsewhere in the UI, why it works on this organism in particular,
+    /// and how well the organism must be known before the line appears.</summary>
+    public readonly struct SpeciesCounter
+    {
+        public readonly string Title;
+        public readonly string Why;
+        public readonly float RevealPercent;
+
+        public SpeciesCounter(string title, string why, float revealPercent)
+        {
+            Title = title; Why = why; RevealPercent = revealPercent;
+        }
+    }
+
     /// <summary>Static roster lookup. Mutable-statics-with-a-reset shape, so
     /// a harness can override one species for a scenario and reset.</summary>
     public static class SpeciesRoster
@@ -332,6 +386,45 @@ namespace ImmunologyTD.Pathogens
         /// <summary>The debut card's warning line, or the empty string
         /// for a species with none authored.</summary>
         public static string WarningOf(PathogenSpecies s) => Get(s).Warning ?? "";
+
+        // -- Sprint 36: the profile's reveal schedule ---------------------
+
+        /// <summary>The profile has room for this many "what works" lines.</summary>
+        public const int MaxCounters = 3;
+
+        /// <summary>
+        /// Knowledge at which a profile's first, second and third "what
+        /// works" line appears. One teaching meeting is worth
+        /// <c>AdaptiveTuning.KnowledgePerMatch</c> (8%), so the first line
+        /// costs one match -- the immune system has seen the thing once
+        /// and has something to say -- and the last arrives around the
+        /// fifth, well inside a run. They are guesses until played.
+        /// </summary>
+        public static readonly float[] CounterRevealPercent = { 5f, 20f, 40f };
+
+        /// <summary>Builds a counters array on the standard schedule, so a
+        /// species lists its answers in the order they should be learned
+        /// and cannot give two lines the same threshold by accident.</summary>
+        private static SpeciesCounter[] Answers(params (string title, string why)[] lines)
+        {
+            var a = new SpeciesCounter[lines.Length];
+            for (int i = 0; i < lines.Length; i++)
+                a[i] = new SpeciesCounter(lines[i].title, lines[i].why,
+                    CounterRevealPercent[System.Math.Min(i, CounterRevealPercent.Length - 1)]);
+            return a;
+        }
+
+        /// <summary>How many of a species' "what works" lines are revealed
+        /// at a given knowledge. Pure, so the schedule can be asserted
+        /// without a UI.</summary>
+        public static int CountersRevealedAt(PathogenSpecies s, float knowledgePercent)
+        {
+            var c = Get(s).Counters;
+            if (c == null) return 0;
+            int n = 0;
+            for (int i = 0; i < c.Length; i++) if (knowledgePercent >= c[i].RevealPercent) n++;
+            return n;
+        }
 
         /// <summary>
         /// The ten 12-bit tags held for the organisms in
@@ -384,6 +477,18 @@ namespace ImmunologyTD.Pathogens
                 Antigen = 0b000011011001,
                 FlushResistance = 1f,
                 Warning = "Your phagocytes cannot touch it once it is inside one of your own cells.",
+                // Sprint 36 profile. Every line was written against what
+                // the CODE does to this species (audit, 2026-11-27), not
+                // against the design docs -- see TEACHING_CONTENT.md.
+                Kind = "Virus · hides inside your cells",
+                Strategy = "It drifts in with the gut contents and cannot hurt you from the outside. Once the wall is breached it slips into one of your cells, turns that cell into a factory, and the copies move on to the neighbours.",
+                Counters = Answers(
+                    ("Cytotoxic T cells",
+                     "They find the infected cell and make it die quietly, with almost nothing left behind. They can only see a virus you know to 10%."),
+                    ("NK cell (ILC1)",
+                     "It needs no introduction to kill an infected cell, and its interferon makes the macrophages around it hit two and a half times as hard."),
+                    ("Host dsRNA sensor",
+                     "The infected cell notices the virus for itself and self-destructs before the copies are finished.")),
             };
 
             table[(int)PathogenSpecies.GenericIntracellularBacterium] = new SpeciesProfile
@@ -394,7 +499,23 @@ namespace ImmunologyTD.Pathogens
                 ShortName = "Intra",
                 Antigen = 0b000110110111,
                 FlushResistance = 1f,
-                Warning = "Flushing the lumen will not reach this one.",
+                // Sprint 36: was "Flushing the lumen will not reach this
+                // one", which the code does not bear out -- on the wall it
+                // is sloughed and swept like anything else. What IS true,
+                // and is the habit that fails: waiting.
+                Warning = "Waiting will not help. Left alone, the cell it hides in bursts and releases the whole brood.",
+                // Sprint 36 profile. Every line was written against what
+                // the CODE does to this species (audit, 2026-11-27), not
+                // against the design docs -- see TEACHING_CONTENT.md.
+                Kind = "Bacterium · hides inside your cells",
+                Strategy = "It swims for the gut wall and multiplies there. Past the wall it walks through the tissue until it finds a healthy cell, climbs inside where nothing can touch it, and feeds until the cell bursts.",
+                Counters = Answers(
+                    ("Macrophages and neutrophils, early",
+                     "Outside a cell it is only a bacterium. Every one eaten in the open is one that never gets inside."),
+                    ("Cytotoxic T cells",
+                     "Killing the cell it hides in before that cell bursts takes the whole brood down with it. They need 10% knowledge of it first."),
+                    ("B cells",
+                     "A bacterium coated in antibody gets into a cell only a quarter as often, and dies faster on the way.")),
             };
 
             table[(int)PathogenSpecies.GenericLargeBacterium] = new SpeciesProfile
@@ -406,6 +527,18 @@ namespace ImmunologyTD.Pathogens
                 Antigen = 0b001000010100,
                 FlushResistance = 1f,
                 Warning = "No tricks, and no mercy either. If this one gets through, it is because nothing was there.",
+                // Sprint 36 profile. Every line was written against what
+                // the CODE does to this species (audit, 2026-11-27), not
+                // against the design docs -- see TEACHING_CONTENT.md.
+                Kind = "Bacterium · stays outside your cells",
+                Strategy = "It swims for the gut wall, sticks, and divides. When enough of them crowd one spot the wall gives way, and they pour into the tissue and wear your cells down from the outside.",
+                Counters = Answers(
+                    ("Macrophages and neutrophils",
+                     "It never hides, so anything that eats can eat it. This is the job phagocytes evolved for."),
+                    ("γδ T cell (IEL)",
+                     "It lives inside the wall itself, breaks up a crowd before the crowd can force a breach, and mends the damage."),
+                    ("Secretory IgA",
+                     "Antibody at the wall clumps the bacteria together. A clump cannot crowd the wall, and the gut sweeps it away.")),
             };
 
             // -- Rotavirus --------------------------------------------------
@@ -427,6 +560,18 @@ namespace ImmunologyTD.Pathogens
                 // NonLyticReleaseFraction suppresses burn-out, and
                 // EnterotoxinNeighbourDamage harms cells it never infects.
                 Warning = "Ignoring a focus will not make it burn out — and the damage will outrun the infection.",
+                // Sprint 36 profile. Every line was written against what
+                // the CODE does to this species (audit, 2026-11-27), not
+                // against the design docs -- see TEACHING_CONTENT.md.
+                Kind = "Virus · hides inside your cells",
+                Strategy = "It arrives in packets, so a crowd builds at the wall faster than its numbers suggest. It starts in the cells nearest the gut, never stops shedding new virus, and its toxin injures healthy neighbours it has not even entered.",
+                Counters = Answers(
+                    ("Cytotoxic T cells",
+                     "A cell infected by this one never burns out by itself. Something has to end it, and a T cell ends it cleanly."),
+                    ("Crypt",
+                     "The stem cells beneath the wall keep rebuilding what the toxin kills. A crypt triples regrowth around it."),
+                    ("Host dsRNA sensor",
+                     "Its genome is double-stranded RNA, which no healthy cell contains. A cell that senses it destroys itself.")),
                 // NSP4: a real viral enterotoxin. Harm spreads to cells the
                 // virus never enters, which is why rotavirus damage outruns
                 // rotavirus infection.
@@ -456,6 +601,18 @@ namespace ImmunologyTD.Pathogens
                 ToxinFieldRadiusCells = 2.5f,
                 FlushResistance = 1f,
                 Warning = "Hunting for dying cells will not find it. The wall it has taken looks perfectly healthy.",
+                // Sprint 36 profile. Every line was written against what
+                // the CODE does to this species (audit, 2026-11-27), not
+                // against the design docs -- see TEACHING_CONTENT.md.
+                Kind = "Bacterium · stays outside your cells",
+                Strategy = "It does not steer for the wall. It swims straight and ends up everywhere. Where it sticks it kills nothing: its toxin loosens the wall beneath it, so any crowd gathered there breaks through sooner.",
+                Counters = Answers(
+                    ("γδ T cell (IEL)",
+                     "It sits in the wall and holds back the crowds that the toxin is helping through."),
+                    ("Crypt, then Mucus turnover",
+                     "A crypt's goblet cells answer a crowd with a flood of mucus that carries it back out into the gut."),
+                    ("Secretory IgA",
+                     "Antibody at the wall clumps it and blunts its toxin. This is the protection a cholera vaccine gives.")),
                 // It never takes a host-cell slot, so §1d's
                 // immunogenic-apoptosis row has nothing to act on.
                 NeverEntersCells = true,
@@ -477,7 +634,25 @@ namespace ImmunologyTD.Pathogens
                 Antigen = 0b011011000111,
                 InflammationFuelFactor = 1.6f,
                 FlushResistance = 2.2f,
-                Warning = "A messy clear feeds the survivors, and once it is anchored it will not flush.",
+                // Sprint 36: the second half used to read "and once it is
+                // anchored it will not flush". FlushResistance is read by
+                // nothing and the pedestal only changes the sprite, so in
+                // the build it flushes like anything else. The half that is
+                // implemented is kept; the other returns when the
+                // mechanic does (BACKLOG, "Said but not done").
+                Warning = "Clearing it messily will not work: the dead cells you leave behind the wall are what make it divide faster.",
+                // Sprint 36 profile. Every line was written against what
+                // the CODE does to this species (audit, 2026-11-27), not
+                // against the design docs -- see TEACHING_CONTENT.md.
+                Kind = "Bacterium · stays outside your cells",
+                Strategy = "On the wall it divides faster wherever the tissue behind it is dead or infected. Every messy kill and every corpse left lying is food: it grows on the damage your own defence leaves behind.",
+                Counters = Answers(
+                    ("Macrophages",
+                     "They eat the dead as well as the living. Debris a macrophage has cleared is inflammation this one can no longer feed on."),
+                    ("Quiet kills: cytotoxic T, NK and γδ T",
+                     "A cell they kill dies by apoptosis and leaves a third of the mess a burst cell does."),
+                    ("Secretory IgA",
+                     "Clumped at the wall it cannot crowd, and its daughters are born chained to the clump.")),
                 AnchorsWhenAdhered = true,
             };
         }

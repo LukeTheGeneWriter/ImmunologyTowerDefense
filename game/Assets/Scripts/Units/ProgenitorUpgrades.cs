@@ -39,7 +39,9 @@ namespace ImmunologyTD.Units
         // Dendritic cell
         public const int DcPresentationsPerLevel = 2;
         public const int DcSpeedPerLevel = 1;
-        public const float DcBiteCutPerLevel = 0.08f;
+        /// <summary>Sprint 36: one more T cell docked at once per level of
+        /// "Fascin-bundled dendrites". Cap 2 in the catalog, so 1 -> 3.</summary>
+        public const int DcDocksPerLevel = 1;
         // Helper-T
         /// <summary>Sprint 25: 4 -> 2. The base cap fell from 8 to 4, so a
         /// +4 step was now a doubling per level -- the upgrade would have
@@ -106,7 +108,7 @@ namespace ImmunologyTD.Units
                     if (adaptive == null) return;
                     if (row == 0) adaptive.DcPresentationsBonus = DcPresentationsPerLevel * level;
                     else if (row == 1) adaptive.DcFineTilesBonus = DcSpeedPerLevel * level;
-                    else if (row == 2) adaptive.DcDebrisBiteReduction = DcBiteCutPerLevel * level;
+                    else if (row == 2) adaptive.DcDockBonus = DcDocksPerLevel * level;
                     break;
 
                 case UnitKind.HelperT:
