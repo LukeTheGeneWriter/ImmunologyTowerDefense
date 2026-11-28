@@ -506,8 +506,31 @@ namespace ImmunologyTD.Pathogens
 
         private void SettleIntoTissue(CoarseCoord slot, float currentTime)
         {
+            // Sprint 40: the endosome trap applies to a contact-chain spawn
+            // too. This path had no roll at all -- a budded virion placed on
+            // a neighbouring healthy cell established with certainty -- so
+            // without a gate here the upgrade would have bitten only on
+            // arrival and done nothing about spread, which is where the
+            // player actually feels an infection. Same vesicle, same escape
+            // problem; the multiplier is 1 when the row is unbought, so this
+            // is a no-op until it is.
+            //
+            // **Be aware this compounds, and that is deliberate.** A failed
+            // roll does NOT destroy the daughter: the else-branch below
+            // claims the occupant layer instead, so it becomes a free virion
+            // on that tile which must then pass `StepVirus`'s roll -- also
+            // multiplied -- on a later tick, against its
+            // `VirusFreeSurvivalSeconds` clock. So at high levels chain
+            // spread is slowed more than the single multiplier suggests, and
+            // some daughters strand and die. That is the intended shape (a
+            // trapped virion is a stalled virion, not a deleted one), but it
+            // means this row's real strength is super-linear in its level --
+            // the reason it is floored and capped, and the reason the
+            // Director is warned that rotavirus rounds will not play as
+            // they did.
             if (Class == PathogenClass.IntracellularVirus
                 && WithinTropismAt(slot)
+                && Random.value < HostDefence.VirusEscapeMultiplier
                 && tissueGrid.TryInfect(slot, this, currentTime))
             {
                 EstablishInfection(currentTime); // sets IsIntracellular, resets bud/burnout state, applies colour
@@ -1032,9 +1055,18 @@ namespace ImmunologyTD.Pathogens
             // the one thing rotavirus is in this game to teach.
             // Rotavirus is the only species with a non-zero window, so this
             // changes nothing for anything else.
+            // Sprint 40: `HostDefence.VirusEscapeMultiplier` is read HERE,
+            // which is the first time any virus path has read the shop row
+            // that is sold as an antiviral. It scales the roll rather than
+            // gating the step, because the biology is not a bounce off the
+            // membrane: IFITM3 delays rotavirus's escape from the late
+            // endosome and 25HC sequesters virions inside it. The virion is
+            // taken in either way; this is whether it gets out. See
+            // `HostDefence.EndosomeTrapCutPerLevel` for the two papers.
             if (tissueGrid.IsHealthyHost(CurrentCoarse)
                 && WithinTropismAt(CurrentCoarse)
                 && Random.value < InvasionTuning.VirusEntryChancePerTick
+                    * HostDefence.VirusEscapeMultiplier
                 && tissueGrid.TryInfect(CurrentCoarse, this, currentTime))
             {
                 tissueGrid.ReleaseOccupant(CurrentCoarse, this);
@@ -1162,9 +1194,18 @@ namespace ImmunologyTD.Pathogens
                 return;
             }
 
+            // Sprint 40: `* HostDefence.ViralEntryMultiplier` USED TO BE
+            // HERE, and this was its only read in the project. An
+            // intracellular bacterium is not a virion and does not enter
+            // through an endosome it has to escape -- Salmonella-like
+            // organisms force their own uptake and then live in the vacuole
+            // on purpose. The shop row that drove this says "virion" on the
+            // tile, so the term was buffing the wrong organism. It is gone,
+            // and no host knob replaces it: the shop's bacterial row drives
+            // `GlycocalyxLevel`, which is grazing damage from LARGE
+            // bacteria, a different mechanic for a different enemy.
             if (tissueGrid.IsHealthyHost(CurrentCoarse) &&
-                Random.value < InvasionTuning.IntracellularEntryChance * VirulenceScale
-                    * HostDefence.ViralEntryMultiplier &&
+                Random.value < InvasionTuning.IntracellularEntryChance * VirulenceScale &&
                 tissueGrid.TryInfect(CurrentCoarse, this, currentTime))
             {
                 tissueGrid.ReleaseOccupant(CurrentCoarse, this);

@@ -19,7 +19,7 @@ namespace ImmunologyTD.Grid
     {
         // -- Levels, pushed from the shop ------------------------------
 
-        public static int ViralEntryLevel;      // IFITM restriction
+        public static int EndosomeTrapLevel;    // IFITM3 + CH25H/25HC
         public static int GlycocalyxLevel;      // MUC17
         public static int DsRnaSensorLevel;     // OAS/RNase L
         public static int ComplementLevel;      // local C3 opsonisation
@@ -27,16 +27,72 @@ namespace ImmunologyTD.Grid
         // -- Tuning ----------------------------------------------------
 
         /// <summary>
-        /// Fractional cut in per-tick viral entry chance per level.
+        /// Fractional cut per level in a virion's chance of **establishing**
+        /// an infection from the cell it is standing on.
         ///
-        /// Deliberately modest. IFITM restriction is real but the measured
-        /// human effect sizes are small (odds ratios in the 1.7–2.7 range),
-        /// and it is **not** universal — for at least one coronavirus IFITM
-        /// expression *enhances* entry rather than blocking it. A row that
-        /// made viruses bounce off the epithelium would be a much bigger
-        /// claim than the evidence supports.
+        /// **Sprint 40 — this row was reworked from the ground up, and the
+        /// mechanism it models is not the one its name used to claim.**
+        ///
+        /// The old story was "harden the membrane so the virion bounces
+        /// off." No evidence was found for that, and the two best-evidenced
+        /// interferon-induced defences against *this game's virus* both do
+        /// something else and both do the same something else:
+        ///
+        ///  - **IFITM3** sits on the late endosome and **delays rotavirus's
+        ///    escape** from it. Over-expressing cells were less susceptible,
+        ///    knockouts significantly more so, and without IFITM3 the whole
+        ///    type-I interferon antiviral effect was attenuated. Pang 2022,
+        ///    *Viruses* 14:2407 — 10.3390/v14112407. In vitro, and the first
+        ///    evidence of its kind for rotavirus.
+        ///  - **CH25H**, an interferon-stimulated gene, converts cholesterol
+        ///    to the soluble oxysterol **25-hydroxycholesterol (25HC)**.
+        ///    Against rotavirus specifically, 25HC and 27HC block the *final
+        ///    step of penetration* by breaking the OSBP–VAP-A association
+        ///    that recycles cholesterol to the late endosome; cholesterol
+        ///    piles up there and **the virions are sequestered inside the
+        ///    vesicle** and never reach the cytoplasm. Low-micromolar IC50,
+        ///    no cell toxicity. Civra 2018, *Redox Biol* 19:318–30 —
+        ///    10.1016/j.redox.2018.09.003.
+        ///
+        /// So the virion **is** taken into the cell and then fails to get
+        /// out of the vesicle. The game models exactly that: the uptake roll
+        /// still happens, and this multiplies the chance that it converts
+        /// into a live infection. The player's copy must say "trapped in the
+        /// bubble", never "kept out" — the difference is the whole teaching
+        /// point, and the sprite still shows the virion touching the cell.
+        ///
+        /// Why 25HC is the better half of the pair for a *game*: it is the
+        /// only oxysterol macrophages synthesise and secrete, it is driven
+        /// by STAT1 straight off the interferon response, and it works as a
+        /// **paracrine** inhibitor — one cell makes it, the neighbours are
+        /// protected. Blanc 2013, *Immunity* 38:106–18 —
+        /// 10.1016/j.immuni.2012.11.004; Liu 2013, *Immunity* 38:92–105 —
+        /// 10.1016/j.immuni.2012.11.005. That is a body upgrade, not a
+        /// per-cell one, which is the shape this shop row already had.
+        ///
+        /// Deliberately modest, and it NEVER reaches zero (see
+        /// <see cref="EndosomeTrapFloor"/>). Both papers report delay and
+        /// reduction, not abolition, and the honest human numbers for the
+        /// IFITM3 half are odds ratios in the 1.7–2.7 range. A row that made
+        /// rotavirus bounce off the epithelium would be a far bigger claim
+        /// than anything in the literature.
         /// </summary>
-        public static float ViralEntryCutPerLevel = 0.18f;
+        public static float EndosomeTrapCutPerLevel = 0.15f;
+
+        /// <summary>
+        /// The multiplier never goes below this, however many levels are
+        /// bought. **This is the biology, not a balance guard.** IFITM3
+        /// *delays* rotavirus escape and 25HC blocks penetration with a
+        /// low-micromolar IC50 — neither is a wall. A trap that reached 0
+        /// would be a cure.
+        /// </summary>
+        public static float EndosomeTrapFloor = 0.25f;
+
+        // The level CAP that stops the player paying for levels past the
+        // floor lives in `ShopTuning.HostReducedViralEntryMaxLevel`, not
+        // here -- the till enforces it, and this file must not be a
+        // dependency of the economy. `Sprint40Verification` asserts the cap
+        // and the floor agree, so they cannot drift apart silently.
 
         /// <summary>
         /// Fractional cut in grazing damage per level, in HEALTHY tissue.
@@ -93,9 +149,23 @@ namespace ImmunologyTD.Grid
 
         // -- Queries ---------------------------------------------------
 
-        /// <summary>Multiplier on per-tick viral entry chance.</summary>
-        public static float ViralEntryMultiplier =>
-            Mathf.Clamp01(1f - ViralEntryCutPerLevel * Mathf.Max(0, ViralEntryLevel));
+        /// <summary>
+        /// Multiplier on a virion's chance of escaping the vesicle it was
+        /// taken into and establishing a live infection. 1 when unbought,
+        /// never below <see cref="EndosomeTrapFloor"/>.
+        ///
+        /// **Read by the two virus paths and by nothing else.** Before
+        /// Sprint 40 this was called `ViralEntryMultiplier` and its single
+        /// read in the whole project was the *intracellular-bacterium* entry
+        /// roll, so the row buffed the wrong organism while the shop sold it
+        /// as an antiviral. That is the project's nastiest bug shape -- a
+        /// value aimed at the wrong consumer -- and the rename is half the
+        /// fix, because the old name made the wrong call site look right.
+        /// </summary>
+        public static float VirusEscapeMultiplier =>
+            Mathf.Clamp(
+                1f - EndosomeTrapCutPerLevel * Mathf.Max(0, EndosomeTrapLevel),
+                Mathf.Clamp01(EndosomeTrapFloor), 1f);
 
         /// <summary>Multiplier on an innate cell's contact damage.</summary>
         public static float OpsonisationDamageMultiplier =>
@@ -128,11 +198,12 @@ namespace ImmunologyTD.Grid
 
         public static void ResetToDefaults()
         {
-            ViralEntryLevel = 0;
+            EndosomeTrapLevel = 0;
             GlycocalyxLevel = 0;
             DsRnaSensorLevel = 0;
             ComplementLevel = 0;
-            ViralEntryCutPerLevel = 0.18f;
+            EndosomeTrapCutPerLevel = 0.15f;
+            EndosomeTrapFloor = 0.25f;
             GlycocalyxCutPerLevel = 0.14f;
             GlycocalyxInflammationBonus = 0.30f;
             DsRnaSelfDestructPerLevelPerTick = 0.004f;

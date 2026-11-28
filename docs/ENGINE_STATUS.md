@@ -1909,6 +1909,69 @@ needs a component's `Awake()`-built state should either call an explicit
 init method directly or use a lazy-init guard like `PrefabPool.EnsurePool()`
 now does, not assume `AddComponent` alone is enough.
 
+## Sprint 40 — viral cell entry, done properly
+
+**The Director's brief set the bar, and the bar did the work.** He asked
+for a real pass on viral entry and added that a CCR5Δ32-type mutation
+"is not exactly a structural upgrade, more of a quirk" — he wanted
+defences the evolutionary arms race actually built. That rejected both
+options `BACKLOG` row 11 had on the table, **and it killed this
+project's own earlier recommendation**: `docs/research/upgrades_shop.md`
+§2.2.2 had called secretor status the "much bigger lever" on genuinely
+spectacular human numbers, but a non-secretor is a *broken `FUT2` gene* —
+the defence is the absence of a structure, the same category he had just
+ruled out. Generalised into a rule worth keeping:
+
+> **A shop can only sell an inducible response.** A germline null allele
+> is not purchasable mid-run.
+
+Only rotavirus is on the named roster, which narrowed the question to
+two evidenced interferon-induced defences — **IFITM3**, which delays
+rotavirus escape from the late endosome, and **CH25H → 25HC**, which
+jams cholesterol recycling so virions stay sequestered in that same
+vesicle. Neither is a wall at the membrane. **The virion gets in and
+does not get out**, which is a different mechanism from the one the row
+had been selling for ten sprints, and a better teaching point.
+
+So the row is now the **endosome trap**: new name, new copy, new icon
+(the virion is drawn *inside* the cell, inside a ring; the red block
+sign is gone), read at **both** virus paths, **removed** from the
+intracellular-bacterium entry roll that had been its only read in the
+shipped build, floored at 0.25 so it can never be a cure, and capped at
+level 5 by the till so it cannot take ATP for nothing.
+
+This closes `BACKLOG` rows **1 and 11**, open since Sprint 36 under the
+premise that no honest wording existed. The premise was wrong, and
+instructively so: everyone — the earlier research pass, the Sprint 39
+audit, me — kept looking for a defence *at the membrane*, because that is
+what the row's name said to look for. The evidence was one compartment
+further in. **A wrong name does not just mislead the player; it aims
+every subsequent investigation at the wrong place.**
+
+Full pass, every DOI resolved against PubMed:
+`docs/research/viral_entry.md`. Five of the identifiers typed from memory
+this sprint were wrong, including four of the first seven PMIDs (a
+quantum-physics paper, a demography letter, a mosquito study). Third
+sprint running that this check has caught something.
+
+**What it did not do, on purpose.** 25HC works by depleting accessible
+cholesterol, and cholesterol is a **mitogen for intestinal stem cells**
+(Wang 2018) — so the trap should slow the crypt repaving, which lands
+precisely on rotavirus's own signature mechanic. That is a cited,
+mechanically elegant drawback and it is a balance change to a tuned
+curriculum, so it is `BACKLOG` row 21 rather than a commit. Rows 22
+(secretor status as a run trait) and 23 (NSP1 shuts off the interferon
+that induces the trap; the microbiota pre-arm the epithelium against
+exactly that) are the two best stories the pass turned up.
+
+**Also worth flagging before the playthrough:** the trap now actually
+blunts rotavirus, and the bacterium roll lost a multiplier it should
+never have had, so **rounds with either organism will not play as they
+did**. One constant each reverts it —
+`HostDefence.EndosomeTrapCutPerLevel` to `0f` for the first, and the
+removed term is documented at its old site for the second.
+
+
 ## Sprint 39 — a long correctness pass before the first full playthrough
 
 The Director asked for a long pass at correctness and mechanisms before

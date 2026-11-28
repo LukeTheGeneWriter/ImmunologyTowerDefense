@@ -226,7 +226,7 @@ New 64 px sprites in `SpriteShapes`, `Finish(b,3)` unless noted:
 | Cytokine sensing | `IconWaves` → `CytokineHot` (the board's inflammation colour) | yes |
 | Mucus turnover | `IconDroplet` → `0.55,0.82,0.96` | planned |
 | Host dsRNA sensor | `HostCellInfectedViral` → `HostInfectedViral`; badge `BreachStar` → `FxStressKill` | planned |
-| Harden vs viral entry | `HostCell` → `HostHealthy`; badge `Virion`; `IconBlock` → `0.85,0.12,0.16` over it | planned |
+| Endosome trap (was "Harden vs viral entry") | `HostCell` → `HostHealthy`; `KnowledgeRing` → `0.98,0.71,0.22` as the vesicle; `Virion` → `Palette.Virion` **inside** the ring | done, Sprint 40 — the red `IconBlock` was deliberately removed: the virion is not kept out, it is kept in |
 | Bacterial resistance | as above, with badge `LargeBacterium` → `Bacterium` | planned |
 | Crypt | `Crypt` → `CryptPocket`; `GranuleCluster` → `Paneth` ×0.40 at +0.18y | yes |
 | M-cell sampling | `PeyerDome` → `PeyerDome` at +0.12y; `MCell` ×0.42 at −0.06y | yes |

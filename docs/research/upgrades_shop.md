@@ -181,6 +181,35 @@ it as a design choice, and tune on feel.
 
 ### 2.2 Harden vs viral entry → **split into two items**
 
+> ## ⚠️ SUPERSEDED BY `docs/research/viral_entry.md` (Sprint 40)
+>
+> **§2.2.1 (IFITM3) survived and was built. §2.2.3's "cut it as a single
+> global knob" survived. §2.2.2's recommendation — secretor status as
+> "the much bigger lever" — was rejected, and the Director is the one who
+> spotted why.** Asked for a real pass on viral entry, he noted that a
+> CCR5Δ32-type mutation "is not exactly a structural upgrade, more of a
+> quirk" and asked for defences the arms race actually built. A
+> non-secretor is a **broken `FUT2` gene**: the defence is the *absence*
+> of a structure — the same category. And a germline allele is not
+> something a player can buy mid-run.
+>
+> **A shop can only sell an inducible response.** Apply that filter
+> before writing any future host-defence spec; it would have saved this
+> section.
+>
+> What got built instead: IFITM3 **plus CH25H → 25-hydroxycholesterol**,
+> which this section missed entirely and which is the half with direct
+> rotavirus mechanism, a measured IC50, paracrine action and a macrophage
+> source. Both act in the **late endosome**, so the mechanic is not
+> "harden the membrane" at all — the virion gets in and cannot get out.
+> The per-species table §2.2.3 asks for was *not* built: with one virus
+> on the roster it would have been a table with one row.
+>
+> Secretor status is relogged as **BACKLOG row 22**, as a per-run trait.
+> The rest of this section is kept because its evidence is sound and its
+> caveats (IFITM3 is small, virus-specific, and inverts on HCoV-OC43) all
+> held up on re-checking.
+
 #### 2.2.1 IFITM3 — real, and smaller than it looks
 
 **Mechanism.** IFITM3 does not stop the virus reaching the membrane or

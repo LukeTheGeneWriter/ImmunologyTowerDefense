@@ -192,16 +192,21 @@ Shown on hover, same blue treatment.
 
 > A healthy cell makes some double-stranded RNA of its own, and edits it so the sensors ignore it. MDA5 reads long foreign pieces, RIG-I short ones, and raises the alarm.
 
-**Harden vs viral entry** — *A virion is less likely to get inside a host cell.*
+**Endosome trap** — *A virion still gets taken into a host cell, but far more often it stays stuck in the bubble and never infects.*
 
-> Interferon switches on hundreds of genes in a cell and its neighbours. Several of them block a virus at the door, before it can uncoat.
+> Interferon primes a cell to swallow a virus and hold on to it. IFITM3 stalls it on the vesicle; 25-hydroxycholesterol packs that vesicle with cholesterol, and the virus never gets out.
 
-> ⚠️ **This row's effect line is false and was left alone on purpose.** The
-> value it writes is read at exactly one place in the code — the
-> *intracellular-bacterium* entry roll — so the row does nothing to
-> viruses and quietly helps against a different organism. There is no
-> honest rewording that keeps the row's name, so it is a design decision:
-> `BACKLOG.md` → "Said but not done", row 1.
+> 🔬 **Sprint 40 reworked this row from the ground up**, and the warning
+> that used to sit here is gone because the defect is fixed. The old row
+> promised "a virion is less likely to get inside", which (a) described a
+> mechanism no evidence supports and (b) was read by the
+> *intracellular-bacterium* entry roll and by neither virus path, so it
+> did nothing to viruses at all. The two best-evidenced
+> interferon-induced defences against rotavirus — IFITM3 and
+> CH25H/25-hydroxycholesterol — both let the virion in and then hold it
+> in the late endosome. **The compartment is the teaching point: it gets
+> in, and it does not get out.** Full pass with citations:
+> `docs/research/viral_entry.md`.
 
 **Glycocalyx (MUC17)** — *Host cells take less damage from a grazing bacterium.*
 

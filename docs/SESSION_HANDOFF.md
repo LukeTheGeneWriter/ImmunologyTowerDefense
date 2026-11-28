@@ -1,4 +1,4 @@
-# Session Handoff — 2026-11-27 (after Sprint 39)
+# Session Handoff — 2026-11-29 (after Sprint 40)
 
 A checkpoint written by the head session. **This is a living file:
 overwrite it at the next checkpoint rather than accumulating dated
@@ -14,12 +14,24 @@ win.
 tools/serve_webgl.py        # -> http://localhost:8000 (8001 if his uvicorn holds 8000)
 ```
 
-**Nothing built in Sprints 36-39 has been seen running by a human**, and
+**Nothing built in Sprints 36-40 has been seen running by a human**, and
 the harness explicitly cannot help: batchmode runs no layout pass, so
-nothing in 1,273 checks can tell legible from illegible. Sprint 39 did a
+nothing in 1,306 checks can tell legible from illegible. Sprint 39 did a
 seven-agent correctness pass specifically to clear the way for that
 session: two defects that would have ended a 40-round run are fixed, and
 one dead upgrade is live for the first time (see `ENGINE_STATUS.md`).
+
+**Sprint 40 then reworked one shop row on the Director's instruction, and
+it moves the curve.** "Harden vs viral entry" is now the **Endosome
+trap**: it finally affects viruses at all (its multiplier's only read had
+been the intracellular-*bacterium* entry roll), and that multiplier was
+removed from the bacterium roll. So **rotavirus rounds and
+intracellular-bacterium rounds will not play as they did** -- the first
+harder for the pathogen, the second easier. The trap also compounds on
+chain spread, so its strength is super-linear in its level; it is floored
+and capped for that reason. One constant reverts it:
+`HostDefence.EndosomeTrapCutPerLevel = 0f`. Full reasoning and citations:
+`docs/research/viral_entry.md`.
 
 **What to ask him:**
 
@@ -34,6 +46,15 @@ one dead upgrade is live for the first time (see `ENGINE_STATUS.md`).
   a measured number.
 - **Cholera and A/E rounds are harder** since the Sprint 36 daughter-
   species fix and were deliberately not re-tuned. Still winnable?
+- **The Endosome trap** (new, Sprint 40) - buy a level or two before a
+  rotavirus round. Does the slowdown read on screen? And does the *copy*
+  land: can he tell that the virion is being swallowed and held rather
+  than kept out? That distinction is the whole teaching point and it is
+  the thing a harness cannot check.
+- **Does the trap want a drawback?** `BACKLOG` row 21 has a cited one
+  (25HC depletes cholesterol; cholesterol is a mitogen for intestinal
+  stem cells, so the trap should slow the crypt repaving). It was left
+  unbuilt because it is his balance call.
 - **Fascin** - buy it on a dendritic-cell niche and watch the node. Can
   you see one DC holding two or three T cells at once? (The literature
   says a real DC engages **more than ten** simultaneously, on its
@@ -60,9 +81,11 @@ citations. Three items in it are his call, not copy edits:
    inverted.** A macrophage is not used up by eating - digesting a corpse
    primes it. Suggested shape is a cooldown instead of a kill count. It
    is a balance change to a tuned 40-round curve.
-3. **Row 1 of "said but not done" is still unresolved** - "Harden vs
-   viral entry" sells something it does not do and there is no honest
-   rewording that keeps the row's name.
+3. ~~**Row 1 of "said but not done" is still unresolved**~~ **CLOSED in
+   Sprint 40.** It is now the endosome trap, wired to both virus paths.
+   The premise that defeated it for ten sprints - that no honest wording
+   existed - was wrong because everyone, including us, kept looking for a
+   defence at the membrane. The evidence was one compartment further in.
 
 ## What Sprint 36 was
 
@@ -136,9 +159,9 @@ Full detail in `BACKLOG.md` → "Open after Sprint 36".
    pen on it. Round messages are untouched and waiting for the voice
    those lines set.
 2. **The "said but not done" table** — build the mechanic or retire the
-   claim, row by row. Row 1 first: the "Harden vs viral entry" shop row
-   sells something it does not do, and there is no honest rewording that
-   keeps its name.
+   claim, row by row. ~~Row 1 first.~~ **Row 1 closed in Sprint 40** (it
+   became the endosome trap); start at row 2, A/E *E. coli*'s
+   `FlushResistance` pedestal, which has zero readers.
 3. **The ten organisms** (`ROSTER_EXPANSION_SPEC.md`) or the colonic
    shortlist (*Entamoeba* first). Each now needs a profile — strategy,
    up to three answers, a warning — as part of its definition of done.

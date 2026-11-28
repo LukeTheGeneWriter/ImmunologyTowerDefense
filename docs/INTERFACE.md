@@ -2179,7 +2179,8 @@ The largest surface change of the ten.
 - `AdaptiveTuning.BarcodeBits` 8 → 10; `Antigen.RandomTag()`;
   `SpeciesProfile.Antigen` re-cut as a set at minimum distance 6.
 - `AdaptiveTuning.KnowledgePerMatch`.
-- `ImmunologyTD.Grid.HostDefence` (new, static): `ViralEntryLevel`,
+- `ImmunologyTD.Grid.HostDefence` (new, static): `ViralEntryLevel`
+  *(renamed `EndosomeTrapLevel` in Sprint 40 — see that section)*,
   `GlycocalyxLevel`, `DsRnaSensorLevel`, `ComplementLevel` — the four host
   rows that had taken ATP and done nothing.
 - `AdaptiveUnitTuning.MemoryRecallLevel`;
@@ -2786,3 +2787,65 @@ ribbon does not churn mid-round.
   `ProfileStrategy`, `ProfileWarning`, `ProfileUnmet`, `ProfileCounter(i)`.
 - `WorldLabelView` and `MarrowReconvertTag` are parented to the label
   layer. `KnowledgeView`'s expanded ladder (`BuildExpandedRow`) is gone.
+
+## Sprint 40 changes — viral entry becomes the endosome trap
+
+A renaming sprint, so read this one before touching `HostDefence`.
+
+### `ImmunologyTD.Grid.HostDefence`
+
+**Renamed — no compatibility shims, so a stale read will not compile.**
+
+| Sprint 29–39 | Sprint 40 |
+|---|---|
+| `ViralEntryLevel` | `EndosomeTrapLevel` |
+| `ViralEntryCutPerLevel` (`0.18f`) | `EndosomeTrapCutPerLevel` (`0.15f`) |
+| `ViralEntryMultiplier` | `VirusEscapeMultiplier` |
+
+- New: `EndosomeTrapFloor` (`0.25f`). `VirusEscapeMultiplier` now uses
+  `Mathf.Clamp(…, floor, 1f)` rather than `Mathf.Clamp01`, so it can
+  never reach 0. **This is biology, not a balance guard** — IFITM3
+  *delays* rotavirus escape and 25HC inhibits penetration with a
+  low-micromolar IC50; neither abolishes infection.
+- The level **cap** deliberately lives in `ShopTuning`, not here, because
+  this file must not become a dependency of the economy.
+
+### `ImmunologyTD.Economy`
+
+- `ShopTuning.MaxLevelFor(ShopItem)` (new) — **0 means uncapped**, which
+  is every row but `HostReducedViralEntry`, so no tuned row changed.
+- `ShopTuning.HostReducedViralEntryMaxLevel` (`5`), reset by
+  `ResetToDefaults`.
+- `ShopLedger.IsMaxed(ShopItem)` (new). `CanBuy` and `TryBuy` both refuse
+  a maxed row, and **`TryBuy` refuses before `TrySpend`**, so a maxed row
+  cannot take ATP.
+- `ShopItem.HostReducedViralEntry` keeps its name and ordinal (a ledger is
+  indexed by them) and the name is still true: it does now reduce viral
+  entry.
+
+### `ImmunologyTD.Pathogens.PathogenAgent`
+
+- `StepVirus`'s entry roll is now
+  `InvasionTuning.VirusEntryChancePerTick * HostDefence.VirusEscapeMultiplier`.
+- `SettleIntoTissue` gained `Random.value < HostDefence.VirusEscapeMultiplier`
+  — that contact-chain path previously had **no roll at all**.
+- `StepIntracellularBacterium`'s entry roll **lost**
+  `* HostDefence.ViralEntryMultiplier`, which had been that value's only
+  read in the entire project.
+
+### `ImmunologyTD.UI`
+
+- The shop row is renamed **"Endosome trap"** (short label
+  `"Endosome\ntrap"`) with new `Effect` and `Why`, and its icon drops
+  `IconBlock` for a `KnowledgeRing` vesicle with the `Virion` inside it.
+- `ShopView.RefreshTip` shows "Fully upgraded" and a maxed action line;
+  `Refresh` treats a maxed tile as unbuyable rather than unaffordable.
+
+### Harnesses
+
+- `Sprint40Verification` (new, 31 checks).
+- `Sprint39Verification.RetiredClaims` gains two phrases: `"block a virus
+  at the door"` and `"less likely to get inside"`.
+- `Sprint29Verification` updated for the renames only — **both assertions
+  are byte-for-byte the decision it already owned** ("1 when unbought,
+  lower once bought").

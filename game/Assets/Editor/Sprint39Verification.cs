@@ -85,6 +85,22 @@ public static class Sprint39Verification
             + "one clone's barcode serves two species across DIFFERENT "
             + "meetings."),
 
+        new Retired("block a virus at the door",
+            "Sprint 40. The viral-entry shop row's mechanism line. No "
+            + "evidence was found for interferon hardening the membrane "
+            + "against rotavirus. The two defences that ARE evidenced -- "
+            + "IFITM3 (Pang 2022) and CH25H/25HC (Civra 2018) -- both let "
+            + "the virion in and then hold it in the late endosome. 'At the "
+            + "door' is the wrong compartment, and it was the sentence a "
+            + "student would carry away."),
+
+        new Retired("less likely to get inside",
+            "Sprint 40. The same row's effect line. Doubly wrong: the "
+            + "mechanism is sequestration AFTER uptake, not exclusion, and "
+            + "the multiplier's only read in the shipped build was the "
+            + "intracellular-BACTERIUM entry roll, so the row did nothing "
+            + "to viruses at all."),
+
         new Retired("floor 0.35",
             "A floor the player can never meet: AntibodySecretionIntervalSeconds "
             + "bottoms out at 1.1 - 0.25*2 = 0.6 at its cap of 2."),

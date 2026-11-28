@@ -212,10 +212,14 @@ public static class Sprint29Verification
         Debug.Log("[Sprint29Verification] --- Shop rows are live ---");
         HostDefence.ResetToDefaults();
 
+        // Sprint 40 renamed these (ViralEntry* -> EndosomeTrap* /
+        // VirusEscapeMultiplier) when the row was reworked. The two
+        // assertions are untouched: "1 when unbought, lower once bought" is
+        // still exactly the decision this check owns.
         Check("viral entry is unchanged at level 0",
-            Mathf.Approximately(HostDefence.ViralEntryMultiplier, 1f));
-        HostDefence.ViralEntryLevel = 2;
-        Check("...and is reduced once bought", HostDefence.ViralEntryMultiplier < 1f);
+            Mathf.Approximately(HostDefence.VirusEscapeMultiplier, 1f));
+        HostDefence.EndosomeTrapLevel = 2;
+        Check("...and is reduced once bought", HostDefence.VirusEscapeMultiplier < 1f);
 
         Check("no self-destruct at level 0", HostDefence.DsRnaSelfDestructChance <= 0f);
         HostDefence.DsRnaSensorLevel = 2;

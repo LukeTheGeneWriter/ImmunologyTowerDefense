@@ -9,9 +9,13 @@ namespace ImmunologyTD.Economy
     /// wrong place. <c>UiController.Update</c> re-pushes every level into
     /// <c>HostDefence</c> / <c>GutWall</c> / <c>GutWallFeatures</c> /
     /// <c>Chemotaxis</c> each frame -- that one bridge is where every shop
-    /// effect in the game comes from. The exception is "Harden vs viral
-    /// entry", whose multiplier is read by the intracellular-BACTERIUM
-    /// entry roll and by neither virus-entry path; see BACKLOG.md.
+    /// effect in the game comes from.
+    ///
+    /// **Sprint 40 closed the one exception.** The note here used to warn
+    /// that "Harden vs viral entry" was read by the intracellular-BACTERIUM
+    /// entry roll and by neither virus path. That row is now the endosome
+    /// trap, it is read by both virus paths, and it is the first row in the
+    /// shop with a real level cap -- see <see cref="MaxLevelFor"/>.
     /// </summary>
     public enum ShopItem
     {
@@ -24,8 +28,13 @@ namespace ImmunologyTD.Economy
         /// DC-specific "eat this debris" cytokine (immunogenic apoptosis).</summary>
         HostDsRnaSensor,
 
-        /// <summary>Host cells harden against a virus getting inside — lower
-        /// per-tick viral entry chance.</summary>
+        /// <summary>Sprint 40: **the endosome trap.** Interferon-primed
+        /// cells take a virion in and then fail to let it out — IFITM3 holds
+        /// it on the late endosome and 25-hydroxycholesterol floods that
+        /// vesicle with cholesterol. Lowers the chance an uptake becomes a
+        /// live infection; never to zero. The ordinal and the member name
+        /// are kept (a ledger is indexed by them), and the name is still
+        /// true: it does now reduce viral entry.</summary>
         HostReducedViralEntry,
 
         /// <summary>Host cells take less damage per step from a grazing
@@ -78,6 +87,19 @@ namespace ImmunologyTD.Economy
         public static int MCellSamplingBasePrice = 40;
         public static int ComplementBaselineBasePrice = 50;
 
+        /// <summary>
+        /// Sprint 40. Levels of the endosome trap past this are refused at
+        /// the till. It is 5 because that is where
+        /// <c>HostDefence.EndosomeTrapCutPerLevel</c> (0.15) drives the
+        /// multiplier onto <c>HostDefence.EndosomeTrapFloor</c> (0.25) —
+        /// **if either of those changes, change this**. The number lives
+        /// here rather than in <c>HostDefence</c> because this file is pure
+        /// economy data with no dependency on the grid, and
+        /// <c>Sprint40Verification</c> asserts the three stay consistent so
+        /// the split cannot silently drift.
+        /// </summary>
+        public static int HostReducedViralEntryMaxLevel = 5;
+
         /// <summary>Each subsequent level of the same item costs
         /// <c>basePrice * (1 + PriceGrowthPerLevel * currentLevel)</c>.</summary>
         public static float PriceGrowthPerLevel = 0.6f;
@@ -98,6 +120,29 @@ namespace ImmunologyTD.Economy
                 case ShopItem.MCellSampling: return MCellSamplingBasePrice;
                 case ShopItem.ComplementBaseline: return ComplementBaselineBasePrice;
                 default: return CryptBasePrice;
+            }
+        }
+
+        /// <summary>
+        /// Sprint 40: the highest level of <paramref name="item"/> that may
+        /// be bought, or <b>0 for no cap</b> — which is every row but one,
+        /// so this changes nothing the Director has already tuned.
+        ///
+        /// The endosome trap is capped because its multiplier bottoms out at
+        /// <c>HostDefence.EndosomeTrapFloor</c>. Without a cap, level 6
+        /// cost 184 ATP and bought literally nothing, and the tile still
+        /// read "Click to buy" — the shop taking money for no effect. The
+        /// cap lives here rather than in <c>HostDefence</c> so the till can
+        /// see it without the economy depending on the grid.
+        /// </summary>
+        public static int MaxLevelFor(ShopItem item)
+        {
+            switch (item)
+            {
+                case ShopItem.HostReducedViralEntry:
+                    return HostReducedViralEntryMaxLevel;
+                default:
+                    return 0;
             }
         }
 
@@ -139,6 +184,7 @@ namespace ImmunologyTD.Economy
             CytokineSensingUpgradeBasePrice = 35;
             MCellSamplingBasePrice = 40;
             ComplementBaselineBasePrice = 50;
+            HostReducedViralEntryMaxLevel = 5;
             PriceGrowthPerLevel = 0.6f;
             ProgenitorUpgradeBasePrice = 35;
         }

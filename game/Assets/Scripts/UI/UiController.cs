@@ -328,7 +328,7 @@ namespace ImmunologyTD.UI
 
                 // Sprint 29: the four host rows that used to take ATP and do
                 // nothing. They are no longer hatched "planned" in the shop.
-                ImmunologyTD.Grid.HostDefence.ViralEntryLevel = shop.LevelOf(ShopItem.HostReducedViralEntry);
+                ImmunologyTD.Grid.HostDefence.EndosomeTrapLevel = shop.LevelOf(ShopItem.HostReducedViralEntry);
                 ImmunologyTD.Grid.HostDefence.GlycocalyxLevel = shop.LevelOf(ShopItem.HostBacterialResistance);
                 ImmunologyTD.Grid.HostDefence.DsRnaSensorLevel = shop.LevelOf(ShopItem.HostDsRnaSensor);
                 ImmunologyTD.Grid.HostDefence.ComplementLevel = shop.LevelOf(ShopItem.ComplementBaseline);

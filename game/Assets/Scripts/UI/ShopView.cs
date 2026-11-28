@@ -63,14 +63,24 @@ namespace ImmunologyTD.UI
                     UiTheme.Layer(b, SpriteShapes.HostCellInfectedViral, Palette.HostInfectedViral, s, 0.85f);
                     UiTheme.Layer(b, SpriteShapes.BreachStar, Palette.FxStressKill, s, 0.55f, 0.20f, -0.20f);
                 } },
-            new Entry { Item = ShopItem.HostReducedViralEntry, Real = true, Name = "Harden vs viral entry", Short = "Block viral\nentry",
-                Effect = "A virion is less likely to get inside a host cell.",
-                Why = "Interferon switches on hundreds of genes in a cell and its neighbours. Several of them block a virus at the door, before it can uncoat.",
+            // Sprint 40: reworked, name and all. The old row claimed a
+            // virion was "less likely to get inside", which no evidence
+            // supported and which the code did not do either. What the two
+            // best-evidenced interferon defences against rotavirus actually
+            // do is let it in and then keep it in the vesicle -- so the
+            // sprite deliberately keeps the virion TOUCHING the cell and
+            // drops the red block sign that used to sit over it.
+            new Entry { Item = ShopItem.HostReducedViralEntry, Real = true, Name = "Endosome trap", Short = "Endosome\ntrap",
+                Effect = "A virion still gets taken into a host cell, but far more often it stays stuck in the bubble and never infects.",
+                Why = "Interferon primes a cell to swallow a virus and hold on to it. IFITM3 stalls it on the vesicle; 25-hydroxycholesterol packs that vesicle with cholesterol, and the virus never gets out.",
                 Icon = (b, s) =>
                 {
+                    // The virion sits INSIDE the cell, inside a ring. That
+                    // ring is the vesicle it cannot leave -- the whole point
+                    // of the row, and the reason there is no block sign.
                     UiTheme.Layer(b, SpriteShapes.HostCell, Palette.HostHealthy, s, 0.85f);
-                    UiTheme.Layer(b, SpriteShapes.Virion, Palette.Virion, s, 0.50f, 0.18f, -0.18f);
-                    UiTheme.Layer(b, SpriteShapes.IconBlock, new Color(0.85f, 0.12f, 0.16f), s, 0.55f, 0.18f, -0.18f);
+                    UiTheme.Layer(b, SpriteShapes.KnowledgeRing, new Color(0.98f, 0.71f, 0.22f), s, 0.62f, 0.10f, -0.10f);
+                    UiTheme.Layer(b, SpriteShapes.Virion, Palette.Virion, s, 0.34f, 0.10f, -0.10f);
                 } },
             new Entry { Item = ShopItem.HostBacterialResistance, Real = true, Name = "Glycocalyx (MUC17)", Short = "Glyco-\ncalyx",
                 Effect = "Host cells take less damage from a grazing bacterium.",
@@ -296,9 +306,18 @@ namespace ImmunologyTD.UI
             tipEffect.text = e.Effect;
             tipWhy.text = e.Why ?? "";
             UiTheme.Show(tipWhy, !string.IsNullOrEmpty(e.Why));
-            tipNext.text = $"{(lvl > 0 ? "Next level" : "Price")}: {shop.NextPrice(e.Item)} ATP";
-            tipAction.text = e.Real ? "Click to buy" : "Planned: buying spends ATP but does nothing yet.";
-            tipAction.style.color = e.Real ? UiTheme.Accent : UiTheme.InkDim;
+            // Sprint 40: a maxed row says so, and stops quoting a price it
+            // will refuse to take. Before this, the endosome trap kept
+            // reading "Click to buy" at 184 ATP for a level that could not
+            // change the multiplier.
+            bool maxed = shop.IsMaxed(e.Item);
+            tipNext.text = maxed
+                ? "Fully upgraded"
+                : $"{(lvl > 0 ? "Next level" : "Price")}: {shop.NextPrice(e.Item)} ATP";
+            tipAction.text = maxed ? "No further levels — this is as far as it goes."
+                           : e.Real ? "Click to buy"
+                           : "Planned: buying spends ATP but does nothing yet.";
+            tipAction.style.color = (e.Real && !maxed) ? UiTheme.Accent : UiTheme.InkDim;
         }
 
         public void Refresh()
@@ -312,7 +331,9 @@ namespace ImmunologyTD.UI
                 var e = Items[i];
                 int level = shop.LevelOf(e.Item);
                 int price = shop.NextPrice(e.Item);
-                bool ok = balance >= price;
+                // Sprint 40: a maxed tile reads as unbuyable (dimmed, no
+                // affordable-pop) rather than as merely expensive.
+                bool ok = !shop.IsMaxed(e.Item) && balance >= price;
 
                 if (level != t.LastLevel || price != t.LastPrice || balance != t.LastBalance)
                 {

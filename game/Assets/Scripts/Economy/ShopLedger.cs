@@ -31,18 +31,34 @@ namespace ImmunologyTD.Economy
 
         public bool Owns(ShopItem item) => levels[(int)item] > 0;
 
+        /// <summary>
+        /// Sprint 40: true when <paramref name="item"/> has hit its cap and
+        /// may not be bought again. <c>ShopTuning.MaxLevelFor</c> returns 0
+        /// for every row but the endosome trap, so this is false everywhere
+        /// else and no tuned row changes behaviour.
+        /// </summary>
+        public bool IsMaxed(ShopItem item)
+        {
+            int max = ShopTuning.MaxLevelFor(item);
+            return max > 0 && levels[(int)item] >= max;
+        }
+
         /// <summary>Price of the next level of <paramref name="item"/>.</summary>
         public int NextPrice(ShopItem item) => ShopTuning.PriceFor(item, levels[(int)item]);
 
         public bool CanBuy(ShopItem item, AtpWallet wallet) =>
-            wallet != null && wallet.CanAfford(NextPrice(item));
+            wallet != null && !IsMaxed(item) && wallet.CanAfford(NextPrice(item));
 
         /// <summary>Spends the next level's price from <paramref name="wallet"/>
         /// and increments the level. False (and no change) if unaffordable or
-        /// the wallet is null. **No side effect beyond the ledger + wallet.**</summary>
+        /// the wallet is null. **No side effect beyond the ledger + wallet.**
+        /// Sprint 40: also false, and nothing spent, once the item is maxed
+        /// — the refusal happens BEFORE <c>TrySpend</c>, so a maxed row
+        /// cannot take the player's ATP.</summary>
         public bool TryBuy(ShopItem item, AtpWallet wallet)
         {
             if (wallet == null) return false;
+            if (IsMaxed(item)) return false;
             if (!wallet.TrySpend(NextPrice(item))) return false;
             levels[(int)item]++;
             Revision++;

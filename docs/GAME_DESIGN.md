@@ -570,12 +570,37 @@ are the obvious follow-ons, each keyed to a class.
 > whole reward in one number"** — it needs a per-species
 > apoptosis-resistance factor before *Cryptosporidium* is built.
 
-### Reduced viral entry
+### Endosome trap (was "Reduced viral entry")
 
-Lower the per-tick chance (`InvasionTuning.VirusEntryChancePerTick`) that
-a free virion sitting on an upgraded `Healthy` cell gets inside it — the
-cell is harder to infect, so a viral front advances more slowly through
-upgraded tissue.
+**Reworked in Sprint 40 after a dedicated literature pass
+(`docs/research/viral_entry.md`); the old wording is kept below because
+it names the mechanism we looked for and did not find.**
+
+Lower the per-tick chance that a free virion sitting on an upgraded
+`Healthy` cell **establishes an infection** in it
+(`InvasionTuning.VirusEntryChancePerTick ×
+HostDefence.VirusEscapeMultiplier`), and gate the contact-chain spawn in
+`SettleIntoTissue` on the same multiplier. A viral front advances more
+slowly through primed tissue, and spread is damped as well as arrival.
+
+**The uptake is not prevented — the escape is.** The two evidenced
+interferon-induced defences against rotavirus both act in the late
+endosome: IFITM3 delays escape from it, and 25-hydroxycholesterol jams
+cholesterol recycling so virions stay sequestered inside it. So the
+virion goes in and fails to reach the cytoplasm. Player-facing copy must
+never say "kept out", and the shop icon deliberately draws the virion
+*inside* the cell, inside a ring.
+
+It has a **floor** (`HostDefence.EndosomeTrapFloor`, 0.25) and a till cap
+at level 5. The floor is biology: both papers report delay and
+reduction, never abolition. A trap that reached zero would be a cure.
+
+> *Superseded, Sprint 40:* "Lower the per-tick chance
+> (`InvasionTuning.VirusEntryChancePerTick`) that a free virion sitting
+> on an upgraded `Healthy` cell gets inside it — the cell is harder to
+> infect." No support was found for interferon hardening the membrane
+> against rotavirus entry, and in the shipped build this multiplier's
+> only read was the *intracellular-bacterium* entry roll.
 
 ### Bacterial-damage resistance
 

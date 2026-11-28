@@ -1518,3 +1518,52 @@ The pass found far less wrong with the biology than with claims nobody
 could check: 61 of 74 pathogen promises kept, 20 of 25 upgrade rows and 7
 of 8 shop rows honest. What was broken was overwhelmingly a value aimed
 at the wrong consumer, or a sentence no test could reach.
+
+## Sprint 40 -- 2026-11-29
+The Director asked for a real pass on viral cell entry, and ruled out
+loss-of-function "quirks" like CCR5Δ32: he wanted defences the arms race
+actually built. That bar rewrote the row.
+
+- **"Harden vs viral entry" is now the "Endosome trap."** The two
+  evidenced interferon-induced defences against this game's only virus --
+  **IFITM3**, which delays rotavirus escape from the late endosome, and
+  **CH25H → 25-hydroxycholesterol**, which jams cholesterol recycling so
+  virions stay sequestered in that same vesicle -- both act one
+  compartment inside the membrane. The virion gets in and does not get
+  out. New name, new effect and mechanism lines, new icon (the virion is
+  drawn *inside* the cell inside a ring; the red block sign is gone).
+- **The multiplier is finally read by the virus.** It now scales
+  `StepVirus`'s entry roll and gates `SettleIntoTissue`'s contact-chain
+  spawn, which previously had no roll at all. It was **removed** from the
+  intracellular-bacterium entry roll -- its only read in the shipped
+  build -- so the row no longer buffs the wrong organism.
+- **It can never be a cure.** `HostDefence.EndosomeTrapFloor` (0.25)
+  replaces `Mathf.Clamp01`: both papers report delay and reduction, never
+  abolition.
+- **The shop can cap a row, and does.** New
+  `ShopTuning.MaxLevelFor` / `ShopLedger.IsMaxed`; `TryBuy` refuses
+  before it spends. The trap stops at level 5, where its multiplier
+  bottoms out -- previously level 6+ cost 184 ATP and rising for no
+  effect, with the tile still reading "Click to buy". Every other row is
+  uncapped, so nothing tuned changed.
+- **Closes BACKLOG rows 1 and 11**, open since Sprint 36 under the
+  premise that no honest wording existed. It did -- but everyone,
+  including two earlier passes of our own, kept hunting for a defence *at
+  the membrane*, because that is where the row's name pointed. A wrong
+  name aims every later investigation at the wrong place.
+- **The previous research pass's own recommendation was rejected** by the
+  Director's bar: secretor status is a broken `FUT2` gene, the same
+  category as CCR5Δ32, and a germline allele is not purchasable mid-run.
+  Generalised: a shop can only sell an inducible response. Relogged as
+  BACKLOG row 22, where it belongs -- a per-run trait.
+- Full literature pass at `docs/research/viral_entry.md`, every DOI
+  resolved against PubMed. Five identifiers typed from memory were wrong.
+- `Sprint40Verification` (31 checks). Two phrases added to Sprint 39's
+  retired-claims blocklist so a revert fails loudly.
+
+**Not built, logged:** the trap has no drawback, and a cited one is
+sitting there -- 25HC depletes accessible cholesterol, and cholesterol is
+a mitogen for intestinal stem cells, so buying the trap should slow the
+crypt repaving. That lands on rotavirus's own signature mechanic. It is a
+balance change to a tuned curriculum, so it is the Director's call
+(BACKLOG row 21).
