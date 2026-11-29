@@ -749,6 +749,13 @@ namespace ImmunologyTD.Units
         /// burst kills a `Healthy`/`Infected` cell it leaves debris and
         /// feeds fibrosis later (§6).
         ///
+        /// **Sprint 41: that last intent is aspirational, not current.** At
+        /// the shipped numbers the burst is 3 against a 10-health cell, so it
+        /// does not kill a full-health infected cell and therefore does not
+        /// reach the infection inside it. See the note at the
+        /// `DamageHostCell` call below for the measurement and why the fix is
+        /// the Director's.
+        ///
         /// The burst is attributed to this unit, so a kill it lands still
         /// counts toward Kills -- the `depleting` guard stops that from
         /// recursing into a second depletion.
@@ -764,8 +771,27 @@ namespace ImmunologyTD.Units
             var occupant = tissueGrid.GetAttackableAt(coarse);
             if (occupant != null) occupant.ReceiveDamage(burst, this);
 
-            // Collateral to the host cell -- kills an infected or damaged
-            // cell outright at the 3x burst, which is the point.
+            // Collateral to the host cell.
+            //
+            // Sprint 41 -- **this comment used to say "kills an infected or
+            // damaged cell outright at the 3x burst, which is the point."
+            // It does not.** Measured: `ContactDamagePerHit` is 1 and
+            // `DegranulationBurstMultiplier` is 3, so the burst is 3 against
+            // `TissueTuning.HostCellMaxHealth` of 10. A full-health infected
+            // cell SURVIVES a degranulation burst at 7/10 health. Only a
+            // cell already below 3 dies outright.
+            //
+            // Which means the design intent stated in this method's own
+            // summary -- that hitting the host cell is how the burst reaches
+            // an intracellular infection, since `GetAttackableAt` no longer
+            // exposes one -- **does not currently work**. A neutrophil
+            // degranulating on top of a viral focus does not clear it.
+            //
+            // Left as measured rather than fixed: the burst multiplier is a
+            // balance change to the tuned 40-round curriculum, so it is the
+            // Director's call (BACKLOG, "Swept 2026-11-29"). The comment is
+            // corrected because a comment that overstates what the code does
+            // is how the claim survived five sprints of review.
             tissueGrid.DamageHostCell(coarse, burst);
         }
 

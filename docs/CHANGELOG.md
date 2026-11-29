@@ -1688,3 +1688,70 @@ then placed where nothing could reach it.**
 spreading entry implies (fewer rolls per pathogen, so fewer total
 adhesions -- BACKLOG), and the whole board redesign (shop removal,
 bigger map, synergy panel) which is specced and awaiting his red pen.
+
+## Sprint 41 addendum -- 2026-11-29 (backlog sweep)
+The Director could not playtest, so he asked for a sweep of "things you
+can solve". Filter applied: **fix it if the fix is correctness,
+performance, or an inaccurate comment; leave it if it needs a balance
+judgement, a visual judgement, or a ruling he has not given.** Everything
+left is listed in `BACKLOG.md` with its reason, so nothing was silently
+skipped.
+
+- **A probability that depended on the player's refresh rate.** The dsRNA
+  sensor row rolled `Random.value < chance` once per *rendered frame* --
+  `SimulationTick(Time.deltaTime, ...)` is called from `Update` and the
+  roll had no `deltaTime` in it. On a 144 Hz monitor the row fired about
+  **2.4x as often** as on 60 Hz, so a tuned number's effect depended on
+  the monitor. `DsRnaSelfDestructPerLevelPerTick = 0.004f` became
+  `DsRnaSelfDestructPerLevelPerSecond = 0.213751f`, which is
+  `1 - (1 - 0.004)^60` -- **the exact equivalent at 60 fps**, so the
+  curriculum is untouched at the rate the number was authored for, and the
+  value now reads as something human. Audited all fifteen `Random.value <`
+  sites: this was the only frame-dependent one. The rest are
+  interval-gated, one-shot, or already use
+  `GutWall.Probability(perSecond, deltaTime)` -- the existing idiom this
+  fix was made to match.
+- **The antibody pool was never prewarmed.** `AntibodyTuning.PoolPrewarm
+  = 48` existed from Sprint 23 with a doc comment reasoning out the
+  number, and nothing read it -- while `BuildAntibodyPool`'s own comment
+  calls antibodies "the smallest, most numerous objects on the board". A
+  few dozen GameObjects were instantiated lazily during the first heavy
+  IgA round: a frame spike at the busiest moment, which is the cost
+  CLAUDE.md's non-negotiable pooling rule exists to prevent. No gameplay
+  effect -- it changes when memory is allocated, not any simulated number.
+- **A dead value that shadowed a live one.**
+  `AntibodyTuning.SecretionIntervalSeconds` was read by nothing, and its
+  name and doc described exactly what the real per-unit field does. Tuning
+  it did nothing and nothing said so. Deleted rather than wired, because
+  secretion is per-cell and per-tower-upgradeable, so a process-global is
+  the wrong shape even if something read it.
+- **Two comments corrected to match measured behaviour.**
+  `SearchUnit.Degranulate` claimed the burst "kills an infected or damaged
+  cell outright". It is 3 damage against a 10-health cell, so a
+  full-health infected cell survives at 7/10 -- which means the method's
+  stated intent, that hitting the host cell is how the burst reaches an
+  intracellular infection, **does not work at all**. Measured and
+  documented; raising the multiplier is a curriculum balance change and
+  stays the Director's.
+- **New tool: `tools/audit_dead_tuning.py`**, a sweep over all 315
+  `public static` mutable tuning fields for this project's signature
+  defect. Its limits are documented in it: the scan is line-based, so it
+  missed four `EconomyTuning.*Price` fields that are read where the
+  expression wraps across lines. Six candidates, **two real, four false**
+  -- verify by grep before believing it. It also cannot see instance
+  fields on profile classes (`SpeciesProfile.FlushResistance`) or static
+  sprite properties (`SpriteShapes.SloughWave`); both remain hand-found.
+- `Sprint41Verification` grew Parts 7 and 8 (49 -> 65 checks): that one
+  second of dsRNA exposure is identical at 30, 60 and 144 fps, and that
+  every remaining `AntibodyTuning` field has a reader.
+
+**Left for the Director, with reasons in BACKLOG:** `FlushResistance` and
+`SpriteShapes.SloughWave` (both confirmed dead, but wiring either is a
+balance or visual call), `PerSpeciesRecognition` (he was asked and has not
+ruled), the degranulation burst multiplier, and
+`DcDebrisBiteReduction` -- whose queued deletion would **remove a
+regression guard**, since `Sprint36Verification:585` pins that nothing
+writes it and the field being permanently zero *is* that invariant.
+
+Suite: 32 methods, 1,373 checks, all green.
+

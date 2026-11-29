@@ -15,8 +15,23 @@ namespace ImmunologyTD.Adaptive
     /// </summary>
     public static class AntibodyTuning
     {
-        /// <summary>Seconds between one plasma cell's secretions.</summary>
-        public static float SecretionIntervalSeconds = 1.1f;
+        // Sprint 41: `SecretionIntervalSeconds` was DELETED from here.
+        //
+        // It was read by nothing, and it was the dangerous kind of dead
+        // value: a **shadow of a live one**. Its name and its doc comment
+        // ("seconds between one plasma cell's secretions") described exactly
+        // what the real, per-unit field does --
+        // `UnitProfile.AntibodySecretionIntervalSeconds` → `UnitLifecycleTuning`
+        // → `SearchUnit.cs:602`, which is also what the plasma cell's IgA
+        // upgrade row writes (`ProgenitorUpgrades`, row 0). So anyone
+        // tuning secretion rate would have reached for the global, changed
+        // it, seen nothing happen, and had no way to tell the knob was
+        // decorative.
+        //
+        // Deleted rather than wired because the per-unit field is correct:
+        // secretion rate is per plasma cell and is upgradeable per tower, so
+        // a single process-global would be the wrong shape even if something
+        // read it.
 
         /// <summary>How long a secreted antibody drifts before it is spent.
         /// Short on purpose: it makes plasma-cell POSITION matter, which is
@@ -36,7 +51,6 @@ namespace ImmunologyTD.Adaptive
 
         public static void ResetToDefaults()
         {
-            SecretionIntervalSeconds = 1.1f;
             LifespanSeconds = 4.5f;
             DriftWorldUnitsPerSecond = 0.55f;
             SizeFineTiles = 1.6f;

@@ -642,7 +642,7 @@ namespace ImmunologyTD.Pathogens
                     stepTimer -= interval;
                     StepInTissue(currentTime);
                 }
-                TickCombat(currentTime);
+                TickCombat(currentTime, deltaTime);
             }
 
             // AtInterface: nothing to do here. GutWall.Tick moves the mill,
@@ -1519,7 +1519,16 @@ namespace ImmunologyTD.Pathogens
         /// FREE virion's behaviour is <see cref="StepVirus"/>'s job, not
         /// this. Called from SimulationTick and directly by a harness.
         /// </summary>
-        public void TickCombat(float currentTime)
+        /// <summary>
+        /// Sprint 41: the single-argument form every harness uses. It stands
+        /// for exactly ONE reference frame, which is what a bare
+        /// `TickCombat(t)` has always meant, so every existing harness keeps
+        /// its previous behaviour to the bit.
+        /// </summary>
+        public void TickCombat(float currentTime) =>
+            TickCombat(currentTime, HostDefence.ReferenceFrameSeconds);
+
+        public void TickCombat(float currentTime, float deltaTime)
         {
             if (State != PathogenState.InTissue) return;
             if (Class != PathogenClass.IntracellularVirus) return;
@@ -1557,7 +1566,10 @@ namespace ImmunologyTD.Pathogens
             // recognises replicating RNA and kills itself before the virus
             // finishes. APOPTOTIC, so the tissue recovers: the executioner
             // here is OAS/RNase L via caspase-3, not a necrotic burst.
-            float selfDestruct = HostDefence.DsRnaSelfDestructChance;
+            // Sprint 41: scaled by the frame length, not once per rendered
+            // frame. See HostDefence.DsRnaSelfDestructChanceFor -- this row's
+            // strength used to rise with the player's refresh rate.
+            float selfDestruct = HostDefence.DsRnaSelfDestructChanceFor(deltaTime);
             if (selfDestruct > 0f && Random.value < selfDestruct)
             {
                 var at = CurrentCoarse;

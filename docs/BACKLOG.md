@@ -1576,3 +1576,64 @@ available: the shop still says "viral entry".
    part of its definition of done.
 6. `DcDebrisBiteReduction` is now written by nothing. Kept at zero for
    harnesses; delete it with the next pass over `AdaptiveUnitTuning`.
+
+## Swept 2026-11-29 — the backlog pass the Director asked for
+
+He could not playtest, so he asked for a sweep of "things you can solve".
+The filter used: **fix it if the fix is correctness, performance or an
+inaccurate comment; leave it if the fix requires a balance judgement, a
+visual judgement, or a ruling he has not given.** Everything left is
+listed with the reason, so nothing here is silently skipped.
+
+Driven by a new sweep script over every `public static` mutable tuning
+field (315 of them), looking for the project's signature defect.
+
+### Fixed
+
+- **A probability that depended on the player's refresh rate.** The dsRNA
+  sensor row rolled `Random.value < chance` once per *rendered frame*
+  (`SimulationTick(Time.deltaTime, …)` is called from `Update`), with no
+  `deltaTime` anywhere. On a 144 Hz monitor the row fired about **2.4x as
+  often** as on 60 Hz. Noted in row 5's "Also:" since Sprint 36.
+  `DsRnaSelfDestructPerLevelPerTick = 0.004f` is now
+  `DsRnaSelfDestructPerLevelPerSecond = 0.213751f`, which is
+  `1 - (1-0.004)^60` — **the exact equivalent at 60 fps**, so the
+  curriculum is untouched at the rate the number was authored for, and the
+  value now means something a human can read ("~21% per second per
+  level"). This was the ONLY frame-dependent roll in the codebase; the
+  other fourteen `Random.value <` sites are either interval-gated,
+  one-shot, or already use `GutWall.Probability(perSecond, deltaTime)`,
+  which is the idiom this fix was made to match.
+- **The antibody pool was never prewarmed.** `AntibodyTuning.PoolPrewarm
+  = 48` has existed since Sprint 23, with a doc comment reasoning out the
+  number, and **nothing read it** — while `BuildAntibodyPool`'s own
+  comment says antibodies are "the smallest, most numerous objects on the
+  board". So a few dozen GameObjects were instantiated lazily during the
+  first heavy IgA round: a frame spike at the busiest moment, which is the
+  cost CLAUDE.md's non-negotiable "pool from first implementation" rule
+  exists to prevent. Now wired, using the same get-then-release idiom as
+  `BaseCompartmentRenderer.MakePool`. **No gameplay effect** — it changes
+  when memory is allocated, not any number the simulation reads.
+- **A dead value that shadowed a live one.** `AntibodyTuning.SecretionIntervalSeconds`
+  was read by nothing, and its name and doc comment described exactly what
+  the real per-unit field does (`UnitProfile.AntibodySecretionIntervalSeconds`
+  → `UnitLifecycleTuning` → `SearchUnit.cs:602`, which is also what the
+  plasma cell's IgA upgrade row writes). Anyone tuning secretion rate
+  would have changed the global, seen nothing happen, and had no way to
+  tell the knob was decorative. **Deleted**, not wired: secretion is
+  per-cell and per-tower-upgradeable, so a process-global is the wrong
+  shape even if something read it.
+- **`Sprint41Verification` grew Parts 7 and 8** to guard both: that one
+  second of dsRNA exposure is identical at 30, 60 and 144 fps, and that
+  every remaining `AntibodyTuning` field has a reader.
+
+### Examined and deliberately NOT fixed, with the reason
+
+| Item | Why it was left |
+|---|---|
+| **`SpeciesProfile.FlushResistance`** (rows 2, 19) — A/E *E. coli* at 2.2, **zero readers** | Confirmed dead. Wiring it makes A/E *E. coli* resist sloughing and IgA, which is a difficulty increase on a tuned round; retiring the claim is a copy change. **Both are the Director's.** |
+| **`SpriteShapes.SloughWave`** (row 19) — drawn, referenced nowhere | Wiring it puts a new visual effect on screen that nobody has approved and nothing headless can judge; deleting throws away purpose-drawn art. **Needs his eyes.** |
+| **`AdaptiveUnitTuning.DcDebrisBiteReduction`** (item 6) — "delete with the next pass" | **Deleting it would delete a regression guard.** `Sprint36Verification.cs:585` asserts "the row it replaced no longer writes anything" — the field being permanently zero *is* the invariant that check pins. It is read on a live path (`AdaptiveUnitTuning.cs:79`) where it is a no-op precisely because nothing writes it. Leave it until that check is replaced on purpose. |
+| **`KnowledgeLicence.PerSpeciesRecognition`** (row 20) | Its own doc says the Director "was asked and has not ruled". |
+| **Neutrophil degranulation "kills outright"** | Measured: burst is `ContactDamagePerHit (1) × DegranulationBurstMultiplier (3)` = **3**, against `HostCellMaxHealth = 10`. So a full-health infected cell **survives** a degranulation burst, and the design intent stated in `SearchUnit.Degranulate`'s own comment — that hitting the host cell is how the burst reaches an intracellular infection — does not actually work. The comment is corrected to say what the numbers do. **Raising the burst is a balance change and stays his.** |
+| Rows 1–7, 11–23 | Already triaged as Director decisions: build-the-mechanic-or-retire-the-claim, or balance changes to the tuned 40-round curve. |

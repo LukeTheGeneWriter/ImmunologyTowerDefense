@@ -940,6 +940,31 @@ namespace ImmunologyTD.Bootstrap
             var poolGo = new GameObject("AntibodyPool");
             var pool = poolGo.AddComponent<PrefabPool>();
             pool.SetPrefab(template);
+
+            // Sprint 41: actually prewarm it.
+            //
+            // `AntibodyTuning.PoolPrewarm` has existed since Sprint 23, with
+            // a doc comment reasoning out the number -- and **nothing read
+            // it**. The comment on this very method says antibodies are "the
+            // smallest, most numerous objects on the board", so the pool was
+            // instantiating a few dozen GameObjects lazily during the first
+            // heavy IgA round: a frame spike at precisely the busiest moment,
+            // which is the cost that CLAUDE.md's non-negotiable "pool from
+            // first implementation" rule exists to avoid.
+            //
+            // Same get-then-release idiom as
+            // `BaseCompartmentRenderer.MakePool`. Prewarming has no gameplay
+            // effect whatsoever -- it changes when memory is allocated, not
+            // any number the simulation reads -- so this is a performance fix
+            // and not a balance change.
+            int prewarm = Mathf.Max(0, ImmunologyTD.Adaptive.AntibodyTuning.PoolPrewarm);
+            if (prewarm > 0)
+            {
+                var warm = new GameObject[prewarm];
+                for (int i = 0; i < prewarm; i++) warm[i] = pool.Get();
+                for (int i = 0; i < prewarm; i++) pool.Release(warm[i]);
+            }
+
             ImmunologyTD.Adaptive.Antibody.Configure(pool);
         }
 

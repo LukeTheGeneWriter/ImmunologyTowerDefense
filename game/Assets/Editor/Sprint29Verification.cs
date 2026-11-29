@@ -221,10 +221,10 @@ public static class Sprint29Verification
         HostDefence.EndosomeTrapLevel = 2;
         Check("...and is reduced once bought", HostDefence.VirusEscapeMultiplier < 1f);
 
-        Check("no self-destruct at level 0", HostDefence.DsRnaSelfDestructChance <= 0f);
+        Check("no self-destruct at level 0", HostDefence.DsRnaSelfDestructChancePerSecond <= 0f);
         HostDefence.DsRnaSensorLevel = 2;
         Check("...and infected cells self-destruct once bought",
-            HostDefence.DsRnaSelfDestructChance > 0f);
+            HostDefence.DsRnaSelfDestructChancePerSecond > 0f);
 
         Check("no opsonisation bonus at level 0",
             Mathf.Approximately(HostDefence.OpsonisationDamageMultiplier, 1f));

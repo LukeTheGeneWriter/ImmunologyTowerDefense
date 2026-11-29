@@ -75,6 +75,8 @@ public static class Sprint41Verification
         RunEntrySpread();
         RunEveryTuningStaticResets();
         RunEndOfRunScreen();
+        RunRatesAreNotFrameRateDependent();
+        RunNoDeadTuningValues();
 
         if (failed == 0)
             Debug.Log($"[Sprint41Verification] PASSED -- all {passed} checks passed.");
@@ -452,5 +454,113 @@ public static class Sprint41Verification
         Check("lives lost accumulates across regeneration (5)", stats.LivesLost == 5);
         stats.Reset();
         Check("a new run starts from zero", stats.LivesLost == 0 && stats.Kills == 0);
+    }
+
+    // ---- Part 7. A probability must not depend on the refresh rate. ----
+    private static void RunRatesAreNotFrameRateDependent()
+    {
+        Debug.Log("[Sprint41Verification] --- Rates are per second, not per frame ---");
+        HostDefence.ResetToDefaults();
+        HostDefence.DsRnaSensorLevel = 1;
+
+        // The row was authored as 0.004 per RENDERED FRAME, so on a 144 Hz
+        // monitor it fired about 2.4x as often as on 60 Hz. Converting to a
+        // per-second rate had to preserve the 60 fps behaviour exactly, or
+        // it would have been a silent balance change to a tuned curriculum.
+        float at60 = HostDefence.DsRnaSelfDestructChanceFor(1f / 60f);
+        Check($"at 60 fps the row is unchanged from its authored 0.004/frame ({at60:F6})",
+              Mathf.Abs(at60 - 0.004f) < 0.00001f);
+
+        float at144 = HostDefence.DsRnaSelfDestructChanceFor(1f / 144f);
+        Check($"a shorter frame rolls a SMALLER chance ({at144:F6} < {at60:F6})",
+              at144 < at60);
+
+        // The real property: the chance of surviving one whole second is the
+        // same however that second is sliced. This is what "not frame-rate
+        // dependent" actually means, and it is what the old code failed.
+        float survive60 = Mathf.Pow(1f - at60, 60f);
+        float survive144 = Mathf.Pow(1f - at144, 144f);
+        Check($"one second of exposure is identical at 60 and 144 fps " +
+              $"({1f - survive60:F4} vs {1f - survive144:F4})",
+              Mathf.Abs(survive60 - survive144) < 0.001f);
+
+        float survive30 = Mathf.Pow(1f - HostDefence.DsRnaSelfDestructChanceFor(1f / 30f), 30f);
+        Check($"...and at 30 fps ({1f - survive30:F4})",
+              Mathf.Abs(survive60 - survive30) < 0.001f);
+
+        Check("level 0 still rolls nothing at any frame length",
+              HostDefence.DsRnaSelfDestructChanceFor(1f / 60f) > 0f);
+        HostDefence.DsRnaSensorLevel = 0;
+        Check("...literally nothing",
+              Mathf.Approximately(HostDefence.DsRnaSelfDestructChanceFor(1f / 60f), 0f)
+              && Mathf.Approximately(HostDefence.DsRnaSelfDestructChanceFor(1f), 0f));
+
+        // A degenerate frame length must not produce a certainty or a NaN.
+        HostDefence.DsRnaSensorLevel = 3;
+        float huge = HostDefence.DsRnaSelfDestructChanceFor(10f);
+        Check($"a very long frame stays a probability ({huge:F4})",
+              huge >= 0f && huge <= 1f && !float.IsNaN(huge));
+        Check("a zero-length frame rolls nothing",
+              Mathf.Approximately(HostDefence.DsRnaSelfDestructChanceFor(0f), 0f));
+        HostDefence.ResetToDefaults();
+    }
+
+    // ---- Part 8. The antibody pool is actually prewarmed. ----
+    private static void RunNoDeadTuningValues()
+    {
+        Debug.Log("[Sprint41Verification] --- Tuning values that nothing reads ---");
+        ImmunologyTD.Adaptive.AntibodyTuning.ResetToDefaults();
+
+        // `PoolPrewarm` existed from Sprint 23 with a doc comment reasoning
+        // out the number, and NOTHING read it -- so the most numerous object
+        // on the board allocated lazily during the first heavy IgA round.
+        // That is the cost CLAUDE.md's "pool from first implementation" rule
+        // exists to prevent, and it is a performance bug, not a balance one.
+        Check("the antibody pool prewarm is a positive number",
+              ImmunologyTD.Adaptive.AntibodyTuning.PoolPrewarm > 0);
+
+        var bootstrapPath = Application.dataPath + "/Scripts/Bootstrap/GameBootstrap.cs";
+        if (System.IO.File.Exists(bootstrapPath))
+        {
+            string src = System.IO.File.ReadAllText(bootstrapPath);
+            Check("...and GameBootstrap reads it when building the pool",
+                  src.Contains("AntibodyTuning.PoolPrewarm"));
+        }
+
+        // `SecretionIntervalSeconds` was deleted from AntibodyTuning: it was
+        // read by nothing and shadowed the live per-unit field, so tuning it
+        // did nothing and nothing said so. Assert it has not crept back.
+        var tuning = typeof(ImmunologyTD.Adaptive.AntibodyTuning);
+        Check("the dead per-process secretion interval has not come back",
+              tuning.GetField("SecretionIntervalSeconds") == null);
+        Check("...while the live per-unit one is still there",
+              typeof(ImmunologyTD.Units.UnitProfile)
+                  .GetField("AntibodySecretionIntervalSeconds") != null);
+
+        // Everything else in AntibodyTuning must have a reader.
+        foreach (var f in tuning.GetFields(BindingFlags.Public | BindingFlags.Static))
+        {
+            Check($"AntibodyTuning.{f.Name} is read by something",
+                  FieldIsReadSomewhere(f.Name, "AntibodyTuning"));
+        }
+    }
+
+    /// <summary>
+    /// Crude but honest: does any .cs file outside the declaring class
+    /// mention `Type.Field`? A tuning value nothing names is a value nothing
+    /// reads, which is this project's signature defect.
+    /// </summary>
+    private static bool FieldIsReadSomewhere(string field, string declaringType)
+    {
+        string needle = declaringType + "." + field;
+        string scripts = Application.dataPath + "/Scripts";
+        foreach (var path in System.IO.Directory.GetFiles(scripts, "*.cs",
+                                                          System.IO.SearchOption.AllDirectories))
+        {
+            if (System.IO.Path.GetFileNameWithoutExtension(path) == declaringType) continue;
+            string src = System.IO.File.ReadAllText(path);
+            if (src.Contains(needle)) return true;
+        }
+        return false;
     }
 }

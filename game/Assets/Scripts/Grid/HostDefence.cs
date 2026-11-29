@@ -130,7 +130,18 @@ namespace ImmunologyTD.Grid
         /// fork — buy the fast death, pay in debris. Not built; the clean
         /// branch is the one the design already has machinery for.
         /// </summary>
-        public static float DsRnaSelfDestructPerLevelPerTick = 0.004f;
+        /// Sprint 41: **was `DsRnaSelfDestructPerLevelPerTick = 0.004f`**, a
+        /// per-RENDERED-FRAME probability, which is why this row's strength
+        /// scaled with the player's refresh rate. Restated per second, the
+        /// unit every other rate in this project uses
+        /// (`IgaTuning.CoatChancePerSecond`, `LinkBreakChancePerSecond`).
+        ///
+        /// 0.213751 is the exact equivalent of the old 0.004/frame at 60 fps:
+        /// `1 - (1 - 0.004)^60`. So behaviour at 60 fps is unchanged to six
+        /// decimal places, and the number now means something a human can
+        /// reason about -- roughly a 21% chance per second per level that an
+        /// infected cell notices and kills itself.
+        public static float DsRnaSelfDestructPerLevelPerSecond = 0.213751f;
 
         /// <summary>
         /// Bonus multiplier on an innate cell's contact damage per level —
@@ -171,9 +182,55 @@ namespace ImmunologyTD.Grid
         public static float OpsonisationDamageMultiplier =>
             1f + OpsonisationDamageBonusPerLevel * Mathf.Max(0, ComplementLevel);
 
-        /// <summary>Per-tick self-destruct chance for an infected cell.</summary>
-        public static float DsRnaSelfDestructChance =>
-            DsRnaSelfDestructPerLevelPerTick * Mathf.Max(0, DsRnaSensorLevel);
+        /// <summary>Per-SECOND self-destruct rate for an infected cell.
+        /// <see cref="DsRnaSelfDestructChanceFor"/> turns it into the chance
+        /// for an actual frame, and is what the simulation calls.</summary>
+        public static float DsRnaSelfDestructChancePerSecond =>
+            DsRnaSelfDestructPerLevelPerSecond * Mathf.Max(0, DsRnaSensorLevel);
+
+        /// <summary>
+        /// One frame at 60 fps. Not used by the simulation, which passes its
+        /// real `deltaTime` -- this exists so `TickCombat(currentTime)`, the
+        /// single-argument form every Editor harness calls, can stand for
+        /// "one reference frame" and keep those harnesses behaving exactly as
+        /// they did before rates became time-scaled.
+        /// </summary>
+        public const float ReferenceFrameSeconds = 1f / 60f;
+
+        /// <summary>
+        /// Sprint 41 -- **the dsRNA roll was frame-rate dependent.**
+        ///
+        /// `PathogenAgent.TickCombat` rolled `Random.value <
+        /// DsRnaSelfDestructChance` once per *rendered frame*
+        /// (`SimulationTick(Time.deltaTime, ...)` is called from `Update`),
+        /// with no `deltaTime` anywhere in it. So the shop row's strength
+        /// was proportional to the player's refresh rate: on a 144 Hz
+        /// monitor the sensor fired about **2.4x as often** as on 60 Hz, and
+        /// a tuned number whose effect depends on the monitor is not a tuned
+        /// number. Noted in BACKLOG row 5's "Also:" since Sprint 36.
+        ///
+        /// Converting a per-frame probability to a per-interval one is the
+        /// complement of the miss probability compounded over however many
+        /// reference frames the interval contains:
+        ///
+        ///     p(dt) = 1 - (1 - p_per_second) ^ dt
+        ///
+        /// **At 60 fps this returns exactly the old value** (0.004 per
+        /// frame per level), so the curriculum is unchanged at the rate the
+        /// number was authored for;
+        /// above 60 fps the row goes back to its intended strength rather
+        /// than a hardware-granted bonus. If the Director prefers how it
+        /// felt at a higher refresh rate, the fix is to raise
+        /// <see cref="DsRnaSelfDestructPerLevelPerSecond"/> -- a number he
+        /// can see -- not to restore the frame dependence.
+        /// </summary>
+        public static float DsRnaSelfDestructChanceFor(float deltaSeconds)
+        {
+            // Identical formula to `GutWall.Probability`, which is this
+            // project's existing and correct idiom for exactly this.
+            float perSecond = Mathf.Clamp01(DsRnaSelfDestructChancePerSecond);
+            return 1f - Mathf.Pow(1f - perSecond, Mathf.Max(0f, deltaSeconds));
+        }
 
         /// <summary>
         /// Multiplier on grazing damage at <paramref name="coarse"/>.
@@ -206,7 +263,7 @@ namespace ImmunologyTD.Grid
             EndosomeTrapFloor = 0.25f;
             GlycocalyxCutPerLevel = 0.14f;
             GlycocalyxInflammationBonus = 0.30f;
-            DsRnaSelfDestructPerLevelPerTick = 0.004f;
+            DsRnaSelfDestructPerLevelPerSecond = 0.213751f;
             OpsonisationDamageBonusPerLevel = 0.22f;
         }
     }
