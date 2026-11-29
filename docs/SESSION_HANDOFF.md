@@ -1,10 +1,59 @@
-# Session Handoff — 2026-11-29 (after Sprint 40)
+# Session Handoff — 2026-11-29 (after Sprint 41)
 
 A checkpoint written by the head session. **This is a living file:
 overwrite it at the next checkpoint rather than accumulating dated
 copies.** It is not one of `WORKFLOW.md` §3's canonical docs; if it
 contradicts `SPRINT_PLAN.md`, `ENGINE_STATUS.md` or `INTERFACE.md`, those
 win.
+
+## SPRINT 41 — he played, and four things came back
+
+**He has now played.** That retires the standing "nothing has been seen by
+a human" warning for everything up to Sprint 40. His report produced four
+fixes, two design specs, one literature pass and a board-redesign spec
+awaiting his decisions.
+
+**Three of his four defects shared one shape: a mechanism built correctly,
+then placed where nothing could reach it.** Worth carrying forward as a
+thing to look for.
+
+- **Viruses could not cost a life** — mechanism present since Sprint 30,
+  trigger twelve tissue rows from where infection starts. Measured 0/6
+  foci reaching base, now 6/6. See `InvasionTuning.VirusDisseminationDepthCells`.
+- **"Cytotoxic T cells are still under construction"** — they shipped in
+  Sprint 23. He saw the locked state, because knowledge moved in exactly
+  one place and he had bought no upgrades.
+- **The dead corner** — every pathogen entered at one lane and rolled
+  adhesion per step, so adhesion was a survival process.
+- **No game-over screen** — now `GameOverView` + `RunDiagnosis`, with a
+  Play again button.
+
+### Two things to check FIRST on the next build
+
+1. **Click Play again.** It reloads the scene. The reset path is asserted
+   by reflection (all fourteen tuning statics + `RoundClock`), but no
+   harness exercises a real scene reload. If a second run starts holding
+   the first run's upgrades, that is where to look.
+2. **Read the game-over screen.** Built from C# with no layout pass in
+   batchmode — its size, wrapping and whether the diagnosis sentence
+   reads are completely unverified.
+
+### What is waiting on him (BACKLOG rows 24-28)
+
+- **Row 24, the one that affects balance:** spreading lumen entry lowers
+  *total* adhesion, because adhesion is rolled per step and a pathogen
+  entering midway has fewer rolls left. Distribution fixed, volume
+  softer. `LumenEntrySpreadFraction = 0` reverts exactly.
+- **Row 25:** `docs/BOARD_REDESIGN_SPEC.md` — shop removal, bigger map,
+  synergy panel. Five decisions listed at §4. Two shop rows do not map
+  onto a click target and need a ruling.
+- **Row 26:** `docs/research/cell_synergy.md` — eleven edges adjudicated,
+  36 citations resolved. **His own example is the weaker edge:** helper
+  T → B cell is *support* in the gut, not a requirement; the real gut
+  requirement is dendritic cell → B cell. And two cells are licensed by
+  the epithelium, not by another progenitor.
+- **Rows 27-28:** pick an option from the two design specs in
+  `docs/design/`.
 
 ## START HERE — the Director plays, and reads two files
 
@@ -14,9 +63,11 @@ win.
 tools/serve_webgl.py        # -> http://localhost:8000 (8001 if his uvicorn holds 8000)
 ```
 
-**Nothing built in Sprints 36-40 has been seen running by a human**, and
-the harness explicitly cannot help: batchmode runs no layout pass, so
-nothing in 1,306 checks can tell legible from illegible. Sprint 39 did a
+**The Director has now played** (Sprint 41 is his feedback, applied). What
+remains unseen is Sprint 41's own work -- the game-over screen, the Play
+again button, and whether spreading lumen entry fixes the dead corner to
+the eye. The harness explicitly cannot help: batchmode runs no layout pass, so
+nothing in 1,357 checks can tell legible from illegible. Sprint 39 did a
 seven-agent correctness pass specifically to clear the way for that
 session: two defects that would have ended a 40-round run are fixed, and
 one dead upgrade is live for the first time (see `ENGINE_STATUS.md`).

@@ -1610,3 +1610,81 @@ into the script's comments so the next pass does not repeat them.
 **Standing lesson:** a citation this project cannot resolve is not a
 citation. Recalled identifiers are wrong often enough -- 5 in one sprint,
 28 across the repo -- that resolving them is not optional diligence.
+
+## Sprint 41 -- 2026-11-29
+The Director played to round 20 and reported four defects. Three of them
+turned out to share a shape worth naming: **a mechanism built correctly,
+then placed where nothing could reach it.**
+
+- **Viruses could not cost a life, and it was not for want of a
+  mechanism.** Sprint 30 built `TickDissemination` for exactly this and
+  gated it on the single base-most tissue row. `VirusDiagnostic` measured
+  the result: **51/60 disseminate when seeded ON that row**, but a focus
+  starting at the lumen edge needs **~90 seconds and 65 seeded
+  infections** to march the 12 rows down to it -- while 30% of foci burn
+  out in 8-25 seconds. The finish line was real and twelve rows away.
+  Sprint 41 widens it from a row to a **zone**
+  (`VirusDisseminationDepthCells = 3`), which is also the better biology:
+  the gut epithelium is a single cell layer on a basement membrane, so
+  every enterocyte is already basolaterally adjacent to the body, and the
+  13-row tissue band is the game's abstraction of defence in depth rather
+  than 13 layers of anatomy. **Measured after: 6/6 unanswered foci reach
+  the base, against 0/6 before.** A breached virion still has 10 rows to
+  cross, so the travel time that makes this a tower defence survives.
+- **Cytotoxic T cells were never under construction.** They shipped in
+  Sprint 23. What he saw was the locked state -- "dark until a species
+  hits 10% knowledge" -- because knowledge moved in exactly one place, a
+  dendritic cell's cargo being matched in the lymph node, and he had
+  bought every progenitor and no upgrades. The adaptive half of the game
+  was unreachable and said nothing about why.
+- **A baseline antigen drain**, on his ruling that "debris can drain into
+  the lymph node without DC trafficking so we can actually justify a
+  trickle" -- which is right: soluble antigen and debris reach the
+  draining node through the lymphatics with no DC carrying them.
+  `KnowledgeHooks`, same one-line static-bridge pattern as
+  `EconomyHooks`. **The first numbers were wrong and the harness caught
+  it**: 0.20 x 0.4% yielded 31.6% over 400 kills, clearing both the CTL
+  rung and the B-cell rung, which would have let passive drainage replace
+  the lymph node entirely. Now 0.15 x 0.15%, so a ~200-kill run earns
+  about 4.5% -- real, visible, and deliberately **not** enough to unlock
+  a cytotoxic T cell. His constraint holds: "losing due to a lack of
+  adaptive learning is exactly what should happen."
+- **A real end-of-run screen** (`GameOverView`), replacing a 30 px red
+  label in the corner of the HUD strip and no way to play again. Reports
+  rounds, best knowledge and which organism, kills, lives lost, time
+  under attack, breaches, base reaches and flushes -- and then one
+  sentence saying **why**, chosen from the run's own numbers
+  (`RunDiagnosis`). The zero-knowledge case names the pipeline that
+  produces knowledge, because that is the failure he hit and could not
+  see from the board. Thresholds are read off `KnowledgeLadder`, never
+  copied.
+- **"Play again"** reloads the scene -- which exposed a live hazard.
+  `GameBootstrap` was resetting **five of the fourteen** classes that
+  define `ResetToDefaults`, harmless only while a run began once per
+  process. Statics outlive a scene, so a second run would have started
+  holding the first run's purchased endosome trap. All fourteen now
+  reset, plus `RoundClock`, whose own doc comment has said "a future
+  run-restart will want it" since Sprint 9. `Sprint41Verification` finds
+  the classes **by reflection** and asserts each one is reset, so the
+  next sprint to add a tuning class cannot quietly reintroduce this.
+- **The dead corner was geometry, not tuning.** Every pathogen entered at
+  `LumenEntryCrossIndex` -- one lane -- and rolled adhesion once per step
+  as it flowed, making adhesion a survival process: entry lanes took
+  nearly every adhesion and the far end of the channel was scenery. Entry
+  now spreads along the flow (`LumenEntrySpreadFraction = 1`), honest
+  because the board is a **window onto a tube**, not the whole tube.
+- **The bolus was hiding its own cargo.** Its sprite is 1.4 cells wide
+  and was drawn at `sortingOrder = 22` with the comment "above pathogens
+  (20)", while `SpawnFromFood` lands organisms in the bolus's own lane
+  within one cell of the wall. A large share of every burst materialised
+  *underneath the delivery vehicle*. Now drawn at 19, behind its cargo.
+  Found by the design agent looking at the Director's "the bolus kinda
+  just spawns pathogens in" -- which was a rendering bug wearing an
+  aesthetic complaint.
+- `Sprint41Verification` (47 checks). `docs/research/cell_synergy.md`
+  (36 citations, all resolved) and `docs/BOARD_REDESIGN_SPEC.md`.
+
+**Not built, logged as Director decisions:** the adhesion retune that
+spreading entry implies (fewer rolls per pathogen, so fewer total
+adhesions -- BACKLOG), and the whole board redesign (shop removal,
+bigger map, synergy panel) which is specced and awaiting his red pen.

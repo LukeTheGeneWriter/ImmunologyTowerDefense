@@ -95,6 +95,20 @@ namespace ImmunologyTD.Pathogens
         /// of the descent instead.</summary>
         public static float AdhesionFalloffCells = 5f;
 
+        /// <summary>
+        /// Sprint 41: how much of the channel's LENGTH pathogens enter
+        /// along, as a fraction, measured from the inlet in the flow
+        /// direction. 0 reproduces the old single-lane inlet exactly; 1
+        /// spreads entry over the whole visible segment.
+        ///
+        /// Why this exists, and the difficulty it moves, are documented on
+        /// <see cref="PathogenAgent"/>'s `NextSpawnCross`. Short version:
+        /// adhesion is rolled per step, so entering at one end made the
+        /// entry lanes take nearly every adhesion and left the downstream
+        /// end of the board empty -- which is what the Director saw.
+        /// </summary>
+        public static float LumenEntrySpreadFraction = 1f;
+
         // -- The wall: the mill, the crowd field, and plaques --
         // Sprint 22 (INVASION_REWORK_SPEC.md) replaced the per-position
         // breach roll. BreachRollIntervalSeconds and PerPathogenBreachChance
@@ -376,13 +390,47 @@ namespace ImmunologyTD.Pathogens
         public static float VirusSpreadBaseBias = 0.65f;
 
         /// <summary>
-        /// Seconds an infected cell at the base edge of the tissue band
-        /// takes to disseminate -- the virus crossing out of the epithelium
-        /// into the body. This is the only way a virus reaches the base,
-        /// and it is deliberately a visible delay rather than instant, so
-        /// a late cytotoxic kill can still save the round.
+        /// Seconds an infected cell in the dissemination zone takes to
+        /// disseminate -- the virus crossing out of the epithelium into the
+        /// body. This is the only way a virus reaches the base, and it is
+        /// deliberately a visible delay rather than instant, so a late
+        /// cytotoxic kill can still save the round.
         /// </summary>
         public static float VirusDisseminationSeconds = 5f;
+
+        /// <summary>
+        /// Sprint 41: how many tissue rows, counted from the base edge,
+        /// count as "against the basement membrane" for dissemination.
+        ///
+        /// **Why this exists.** Sprint 30 built dissemination and gated it
+        /// on the single base-most tissue row. The mechanism was correct and
+        /// the gate was unreachable: `VirusDiagnostic` measured 51/60
+        /// disseminating when seeded ON that row, but a focus starting at
+        /// the lumen edge needed ~90 seconds and 65 seeded infections to
+        /// march the 12 rows down to it -- and 30% of foci burn out in 8-25
+        /// seconds (<see cref="VirusBurnoutChance"/>). So across five
+        /// sprints no virus ever cost the player a life, which is exactly
+        /// what the Director reported after playing to round 20.
+        ///
+        /// **Why widening the zone is the honest fix rather than a bigger
+        /// spread budget or a stronger base bias.** The gut epithelium is a
+        /// SINGLE cell layer on a basement membrane -- every enterocyte is
+        /// already basolaterally adjacent to the lamina propria. The 13-row
+        /// tissue band is the game's abstraction of defence in depth, not 13
+        /// layers of anatomy, so "has reached the basal zone" is a closer
+        /// read of the biology than "has reached row 6 exactly". Raising
+        /// <see cref="VirusSpreadBudget"/> instead would make viruses more
+        /// aggressive everywhere to fix a problem that is only about where
+        /// the finish line sits; raising
+        /// <see cref="VirusSpreadBaseBias"/> past its current 0.65 marches
+        /// the focus in a straight line and reads as a worm, which its own
+        /// doc comment already warns about.
+        ///
+        /// Kept well below the tissue depth ON PURPOSE: the remaining rows
+        /// are the travel time that makes this a tower defence. Sprint 41's
+        /// harness pins that this stays a minority of the band.
+        /// </summary>
+        public static int VirusDisseminationDepthCells = 3;
 
         /// <summary>Seconds between an intracellular bacterium's replication
         /// events while inside a host cell (GAME_DESIGN.md §4b). Each event
@@ -446,6 +494,7 @@ namespace ImmunologyTD.Pathogens
             MotileWallwardBias = 0.35f;
             AdhesionChanceAtWall = 0.30f;
             AdhesionFalloffCells = 5f;
+            LumenEntrySpreadFraction = 1f;
             FoodItemTransitSeconds = 30f;
             FoodItemBurstCount = 4;
             FoodItemWallHugDepth = 1;
@@ -485,6 +534,7 @@ namespace ImmunologyTD.Pathogens
             VirusSpreadBudget = 3;
             VirusSpreadBaseBias = 0.65f;
             VirusDisseminationSeconds = 5f;
+            VirusDisseminationDepthCells = 3;
             IntracellularReplicationIntervalSeconds = 3f;
             IntracellularDrainPerReplication = 2.5f;
             IntracellularMaxBrood = 6;

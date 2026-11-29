@@ -108,6 +108,22 @@ namespace ImmunologyTD.Adaptive
             return false;
         }
 
+        /// <summary>
+        /// Sprint 41: the threshold a capability sits at, so copy that needs
+        /// to NAME a threshold ("10% — where cytotoxic T cells unlock") reads
+        /// it off the ladder instead of carrying its own duplicate of the
+        /// number. Returns 0 for a capability not on the ladder, which
+        /// licenses everything, matching <see cref="IsUnlocked"/>'s own
+        /// treatment of the ungated.
+        /// </summary>
+        public static float ThresholdFor(KnowledgeCapability capability)
+        {
+            for (int i = 0; i < Rungs.Length; i++)
+                if (Rungs[i].Capability == capability)
+                    return Rungs[i].ThresholdPercent;
+            return 0f;
+        }
+
         /// <summary>How many rungs are unlocked at <paramref name="knowledgePercent"/>.</summary>
         public static int UnlockedCount(float knowledgePercent)
         {

@@ -2270,3 +2270,52 @@ in code than in the roster doc.
 
 No human has seen the profile, the mechanism lines or the re-layered
 labels on a build. Batchmode runs no layout pass.
+
+## Sprint 41
+
+### What changed that a player will feel
+
+- **Viruses can now cost you a life.** They could not before, in any
+  shipped build, at any point. The mechanism existed since Sprint 30 but
+  its trigger sat twelve tissue rows from where an infection starts, so
+  measured 0 of 6 unanswered foci ever got there; now 6 of 6 do. A
+  breached virion still has 10 rows to cross first, so this is a race you
+  can win, not a new instant loss.
+- **Intracellular foci are now the thing to chase.** Previously a viral
+  infection you ignored was, strictly, free. It no longer is.
+- **A real game-over screen**, with the run's numbers and one sentence
+  saying why you lost, plus a **Play again** button.
+- **The far end of the lumen channel has traffic in it.** Pathogens enter
+  along the flow instead of all at one lane.
+- **Killing things now teaches a little**, even with no dendritic cell
+  working — about 4.5% over a 200-kill run. Deliberately not enough to
+  unlock a cytotoxic T cell.
+- **You can see the bolus deliver its cargo**, because the bolus no
+  longer draws on top of it.
+
+### Known and not fixed
+
+- **Total adhesion is softer than the curriculum was tuned for.**
+  Spreading lumen entry means fewer adhesion rolls per pathogen, so fewer
+  adhesions overall. The distribution is right; the volume is lower.
+  BACKLOG row 24, the Director's call after he plays.
+  `InvasionTuning.LumenEntrySpreadFraction = 0` reverts it exactly.
+- The earlier "said but not done" rows still stand except the viral-entry
+  one, closed in Sprint 40. `FlushResistance` is still read by nothing.
+- The knowledge trickle is a backstop, not a route up the ladder. A
+  player who never works the lymph node still loses — on purpose.
+
+### Not verified by anything
+
+- **Nobody has seen the game-over screen.** It is built from C# with no
+  layout pass in batchmode, so its size, wrapping and whether the
+  diagnosis sentence reads at all are unverified. The harness checks the
+  sentence's *content* and that every glyph is renderable; it cannot
+  check that it looks like anything.
+- **Nobody has clicked Play again.** The reset path is asserted by
+  reflection (all fourteen tuning statics plus `RoundClock`), but a scene
+  reload touching real GameObjects is not something the harness exercises.
+  This is the first thing to try on the next build.
+- Whether spreading entry actually fixes the dead corner *to the eye* —
+  the harness confirms pathogens now enter across all 10 lanes, which is
+  not the same as the board looking busy in the right places.

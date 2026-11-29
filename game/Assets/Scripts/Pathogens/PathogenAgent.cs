@@ -386,7 +386,7 @@ namespace ImmunologyTD.Pathogens
             // through. With no override it's the Sprint 4 random-depth spawn
             // at the upstream end.
             CurrentCoarse = lumenCellOverride ?? board.CoarseFromAxis(
-                NextSpawnAxis(board), board.LumenEntryCrossIndex);
+                NextSpawnAxis(board), NextSpawnCross(board));
             Current = board.CoarseCenterFine(CurrentCoarse);
 
             State = PathogenState.Lumen;
@@ -696,6 +696,55 @@ namespace ImmunologyTD.Pathogens
             int pick = lo + (spawnAxisCursor % span);
             spawnAxisCursor++;
             return pick;
+        }
+
+        /// <summary>
+        /// Sprint 41 -- **which lane along the flow a pathogen enters at.**
+        ///
+        /// The Director's playtest: "the bottom lanes are getting all the
+        /// action and we rarely have anything going on in the top right
+        /// section of the board."
+        ///
+        /// That was geometry, not tuning. Every pathogen entered at
+        /// `board.LumenEntryCrossIndex` -- one lane, the upstream end -- and
+        /// then rolled adhesion once per step as it flowed down the channel
+        /// (<see cref="StepLumen"/>). Adhesion is therefore a survival
+        /// process: the population thins as it travels, so the entry lanes
+        /// see the most adhesions and the far end sees whatever is left.
+        /// With a near-wall per-step chance as high as
+        /// `InvasionTuning.AdhesionChanceAtWall`, most of what was ever
+        /// going to stick has stuck within a few lanes of the inlet, and the
+        /// downstream end of the channel is scenery.
+        ///
+        /// Spreading entry along the flow is the honest fix, because the
+        /// board is a **window onto a tube**, not the whole tube. Luminal
+        /// content does not materialise at the left edge of the view; it is
+        /// already distributed along the segment when you start watching,
+        /// which is what a steady peristaltic stream looks like. The old
+        /// behaviour modelled a batch injected at an inlet at t=0.
+        ///
+        /// **This changes difficulty and that is deliberate, not hidden.**
+        /// A pathogen entering midway has fewer steps left, so fewer
+        /// adhesion rolls: expected rolls fall from the channel length to
+        /// about half of it, and total adhesions fall with them. The
+        /// compensating change belongs to the Director because the 40-round
+        /// curriculum is tuned against the old number -- `Sprint41Diagnostic`
+        /// prints the before/after counts, and BACKLOG carries the retune.
+        /// Set <see cref="InvasionTuning.LumenEntrySpreadFraction"/> to 0 to
+        /// restore the single-lane inlet exactly.
+        /// </summary>
+        private static int NextSpawnCross(BoardConfig board)
+        {
+            float spread = Mathf.Clamp01(InvasionTuning.LumenEntrySpreadFraction);
+            int entry = board.LumenEntryCrossIndex;
+            if (spread <= 0f) return entry;
+
+            // How many lanes of the channel entry is spread over, measured
+            // from the inlet and walking in the direction of flow.
+            int usable = Mathf.Max(1, Mathf.RoundToInt((board.CrossLength - 1) * spread));
+            int offset = Random.Range(0, usable + 1);
+            int cross = entry + board.FlowCrossStep * offset;
+            return Mathf.Clamp(cross, 0, board.CrossLength - 1);
         }
 
         /// <summary>
@@ -1562,8 +1611,14 @@ namespace ImmunologyTD.Pathogens
         /// The honest mechanism is not to make virions walk, but to model
         /// what actually threatens a host: a focus that reaches the BASAL
         /// side of the epithelium crosses out of it and into the body. So
-        /// an infected cell sitting in the base-most row of the tissue band
+        /// an infected cell sitting in the basal ZONE of the tissue band
         /// disseminates after a visible delay.
+        ///
+        /// Sprint 41 widened that zone from one row to
+        /// <see cref="InvasionTuning.VirusDisseminationDepthCells"/>. The
+        /// one-row version was correct biology placed at an unreachable
+        /// distance: measured 51/60 dissemination when seeded on the row,
+        /// and ~90 seconds of wholly unanswered marching to get there.
         ///
         /// The delay is the point. It gives a cytotoxic cell arriving late
         /// something to save, which is exactly the tension the knowledge
@@ -1572,7 +1627,15 @@ namespace ImmunologyTD.Pathogens
         private bool TickDissemination(float currentTime)
         {
             if (!IsIntracellular) return false;
-            if (board.AxisIndex(CurrentCoarse) > board.TissueBaseEdgeAxisIndex) return false;
+
+            // Sprint 41: the dissemination ZONE, not the single base-most
+            // row. Sprint 30's one-row gate was 12 rows from where a focus
+            // starts, so nothing ever reached it in a live round -- see
+            // `InvasionTuning.VirusDisseminationDepthCells` for the measured
+            // numbers and why the zone is the honest fix.
+            int zoneDepth = Mathf.Max(1, InvasionTuning.VirusDisseminationDepthCells);
+            if (board.AxisIndex(CurrentCoarse)
+                > board.TissueBaseEdgeAxisIndex + zoneDepth - 1) return false;
 
             if (disseminatingSince < 0f)
             {
@@ -1711,6 +1774,9 @@ namespace ImmunologyTD.Pathogens
             if (Health > 0f) return;
 
             if (source != null) source.RegisterKill();
+            // Sprint 41: its antigen is now free to drain to the node even
+            // with no dendritic cell involved. See KnowledgeHooks.
+            ImmunologyTD.Adaptive.KnowledgeHooks.ReportAntigenRelease(Species);
             ClearFromCombat();
         }
 
@@ -1748,6 +1814,14 @@ namespace ImmunologyTD.Pathogens
             if (State == PathogenState.Cleared) return;
             State = PathogenState.Cleared;
             IsIntracellular = false;
+            // Sprint 41: killing an infected cell is the OTHER drain route
+            // the Director named. It belongs here rather than on
+            // `TissueGrid.KillHostCell`'s antigen argument, because
+            // `SearchUnit`'s stress-sense kill deliberately passes that
+            // argument null (an apoptotic kill leaves little debris behind)
+            // and this trickle should not quietly change the debris/DC
+            // pipeline that argument drives.
+            ImmunologyTD.Adaptive.KnowledgeHooks.ReportAntigenRelease(Species);
             onExit?.Invoke(this);
         }
 

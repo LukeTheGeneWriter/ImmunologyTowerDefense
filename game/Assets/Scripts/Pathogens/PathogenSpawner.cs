@@ -447,7 +447,20 @@ namespace ImmunologyTD.Pathogens
             var sr = foodVisual.AddComponent<SpriteRenderer>();
             sr.sprite = ImmunologyTD.Rendering.SpriteShapes.FoodBolus; // Sprint 13: lumpy stippled bolus
             sr.color = ImmunologyTD.Rendering.Palette.FoodBolus; // spoiled-food ochre, unlike any pathogen
-            sr.sortingOrder = 22; // above pathogens (20)
+            // Sprint 41: BELOW pathogens (20), not above them.
+            //
+            // The Director: "the bolus kinda just spawns pathogens in". It
+            // did -- invisibly. This sprite is 1.4 cells wide and was drawn
+            // at 22, over the top of the organisms, while `SpawnFromFood`
+            // lands them at `foodCrossIndex` (the bolus's own lane) within
+            // `FoodItemWallHugDepth` of the wall. So a large share of every
+            // burst materialised *underneath the delivery vehicle* and the
+            // player never saw an arrival, only an appearance.
+            //
+            // Drawing the mass behind its cargo is also the right read: the
+            // organisms that matter are the ones between the bolus and the
+            // gut wall, and those should be in front of it.
+            sr.sortingOrder = 19;
             float s = board.CoarseCellWorldSize * 1.4f;
             foodVisual.transform.localRotation = Quaternion.Euler(0f, 0f, Random.value * 360f);
             foodVisual.transform.localScale = new Vector3(s, s, 1f);

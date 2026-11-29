@@ -2849,3 +2849,45 @@ A renaming sprint, so read this one before touching `HostDefence`.
 - `Sprint29Verification` updated for the renames only — **both assertions
   are byte-for-byte the decision it already owned** ("1 when unbought,
   lower once bought").
+
+## Sprint 41 changes
+
+### New
+
+| Symbol | Why it exists |
+|---|---|
+| `Adaptive.KnowledgeHooks.DrainAntigen` / `.ReportAntigenRelease(PathogenSpecies)` | The baseline antigen drain. Same one-line static-bridge pattern as `Economy.EconomyHooks` and for the same reason — otherwise a `KnowledgeLedger` has to be threaded through `BoneMarrowManager` → `SearchUnit` → every emitted unit. **Null in a harness means kills teach nothing**, matching `PayForKill`. |
+| `Adaptive.KnowledgeLadder.ThresholdFor(KnowledgeCapability)` | So copy that names a threshold to the player ("10%, where cytotoxic T cells unlock") reads it off the ladder instead of carrying a duplicate. Returns 0 for an ungated capability. |
+| `Rounds.RunStats` (+ `.Current`) | End-of-run counters nothing else was keeping: kills, lives lost, active seconds. `.Current` follows the `GutWall.Current` idiom rather than adding a twelfth parameter to `UiController.Bind`. Null-safe. |
+| `Rounds.RunDiagnosis.For(won, bestKnowledge, roundsCleared)` | The one sentence the end-of-run screen uses to say *why*. Public, in `Rounds` rather than inside the view, because a view in `Assets/Scripts/UI` is `internal` and teaching copy no harness can assert on goes stale. |
+| `Pathogens.InvasionTuning.VirusDisseminationDepthCells` | How many tissue rows from the base count as "against the basement membrane". Sprint 30's one-row gate was unreachable. |
+| `Pathogens.InvasionTuning.LumenEntrySpreadFraction` | How much of the channel's length pathogens enter along. **0 restores the pre-Sprint-41 single-lane inlet exactly.** |
+| `Adaptive.AdaptiveTuning.KnowledgeDrainChancePerKill` / `.KnowledgePerDrainedKill` | The drain's rate. Slow on purpose — see the doc comment for the measured numbers and the first, wrong pair. |
+| `UI.UiNames.GameOverCard` / `.GameOverPlayAgain` | Probe names for the new end-of-run card. |
+
+### Changed
+
+- **`GameBootstrap` now resets all fourteen tuning statics, plus
+  `RoundClock`.** It reset five. This was invisible while a run began once
+  per process; "play again" reloads the scene and statics outlive a scene,
+  so a second run would have inherited the first run's purchased upgrades.
+  `Sprint41Verification` finds the classes **by reflection** and asserts
+  each is reset — so adding a tuning class without wiring it now fails the
+  suite rather than shipping.
+- **`HudView` no longer draws the ending.** Its 30 px `GAME OVER` label is
+  gone; `UiNames.HudGameOver` now names the title on `GameOverView`'s card,
+  so anything probing for that name still finds the ending. The `Defeat` /
+  `Victory` captions remain in the HUD strip.
+- **`PathogenAgent` spawn position** takes a lane from `NextSpawnCross`
+  instead of always `board.LumenEntryCrossIndex`.
+- **The food bolus draws at `sortingOrder = 19`, was 22** — below pathogens
+  (20) instead of above them, so it stops hiding its own cargo.
+
+### Not changed, deliberately
+
+`ShopItem`, `ShopLedger` and `ShopTuning` are untouched despite the
+board-redesign spec proposing the shop's removal. The ledger is indexed by
+`ShopItem` ordinal and holds level state, prices and the Sprint 40 per-row
+cap; none of that is about where the buy button lives. `UpgradeAudit` must
+also keep working, because `Sprint39Verification.RunRetiredClaimsAreGone`
+scans it to keep retired copy dead.

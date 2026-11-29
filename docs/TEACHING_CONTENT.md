@@ -345,3 +345,37 @@ do; three of the five rungs are built.
 A rung that acts on an infected cell now reads **"no effect here"** for
 every large bacterium, not only *Vibrio cholerae* — no large bacterium
 ever enters a cell.
+
+---
+
+## End-of-run diagnosis — NEW in Sprint 41, first draft
+
+Source: `game/Assets/Scripts/Rounds/RunDiagnosis.cs`.
+
+One sentence on the game-over card, chosen from the run's own numbers. The
+point is to answer *why*, because the Director's round-20 loss had a cause
+he could not see from the board: he bought every progenitor and no
+upgrades, so knowledge never moved and both knowledge-gated cells stayed
+dark. The screen used to say `20 round(s) cleared.` and nothing else.
+
+The 10% and 20% are read off `KnowledgeLadder` at runtime, not typed here,
+so the sentence cannot drift from the mechanic.
+
+| When | Sentence |
+|---|---|
+| **Won** | Your adaptive response learned every organism on the curriculum. That is what a vaccine does in advance. |
+| **Knowledge never moved** (the Director's own loss) | Your adaptive immune system never learned anything. Dendritic cells carry antigen to the lymph node and helper-T cells match it there — without that, cytotoxic T cells and B cells stay locked, and innate defence alone does not hold. |
+| **Below the CTL rung** | You started learning, but no single organism reached 10% — the threshold where cytotoxic T cells unlock. Knowledge is per-organism, so spreading it thin unlocks nothing. |
+| **Between the rungs** | Cytotoxic T cells were online, but no organism reached 20%, so you never fielded a B cell and never got antibody. Infected cells were answerable; pathogens out in the lumen were not. |
+| **Well-learned loss** | Your adaptive response was running — the invasion simply outpaced it. More defence earlier, or upgrades on the cells you already had. |
+
+**Known weakness in this draft, flagged rather than hidden:** the
+zero-knowledge sentence is doing three jobs at once — naming the failure,
+explaining the DC→node→helper-T pipeline, and listing what stayed locked.
+It is the longest sentence on the card and it appears at the worst moment
+to read a long sentence. If the Director wants one job per sentence, that
+is the one to split.
+
+Also worth his ruling: the losing sentences currently render in the
+warning colour (`UiTheme.Bad`), which makes the whole card read as a
+telling-off. Neutral ink may teach better.

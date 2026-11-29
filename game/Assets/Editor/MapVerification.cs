@@ -230,6 +230,12 @@ public static class MapVerification
 
         // Adhesion off, so this measures flow and excretion alone.
         InvasionTuning.AdhesionChanceAtWall = 0f;
+        // Sprint 41: entry spreading off too, for the same reason -- this
+        // test measures FLOW, and a pathogen that entered near the
+        // downstream end would be excreted before the one-step and
+        // full-traverse checks below could mean anything. Controlling the
+        // variable this test is not about, exactly as the line above does.
+        InvasionTuning.LumenEntrySpreadFraction = 0f;
 
         var agent = NewAgent(rig, "Flower");
         bool exited = false;
@@ -237,8 +243,46 @@ public static class MapVerification
 
         Check("A freshly spawned pathogen is in the Lumen", agent.State == PathogenState.Lumen);
         Check("...and is inside the lumen band", rig.Board.BandOf(agent.CurrentCoarse) == BoardBand.Lumen);
-        Check($"...at the upstream end of the flow (cross {rig.Board.CrossIndex(agent.CurrentCoarse)})",
+
+        // Sprint 41 REPLACED the check that used to live here.
+        //
+        // It asserted that a spawn is always at `LumenEntryCrossIndex`, and
+        // it was right to fail when that stopped being true: entry now
+        // spreads along the flow, because rolling adhesion once per step
+        // made adhesion a survival process -- the entry lanes took nearly
+        // every adhesion and the far end of the channel was scenery, which
+        // is the dead corner the Director reported. The old check owned a
+        // decision that has been deliberately reversed, so it is replaced
+        // rather than edited to pass.
+        //
+        // Two things are asserted in its place, and together they are
+        // stronger than the original: that spread 0 still pins entry to the
+        // inlet EXACTLY (so the old behaviour remains reachable and the
+        // revert in BACKLOG row 24 is real), and that no spawn is ever
+        // upstream of the inlet at any spread.
+        Check($"...at the inlet exactly when spreading is off (cross {rig.Board.CrossIndex(agent.CurrentCoarse)})",
             rig.Board.CrossIndex(agent.CurrentCoarse) == rig.Board.LumenEntryCrossIndex);
+
+        InvasionTuning.LumenEntrySpreadFraction = 1f;
+        bool everUpstream = false, sawMoreThanOneLane = false;
+        int firstLane = int.MinValue;
+        for (int i = 0; i < 80; i++)
+        {
+            var probe = NewAgent(rig, "EntryProbe");
+            probe.Initialize(rig.Board, rig.Grid, rig.Gut, rig.Tally, a => { }, (c, cls, free, t) => false);
+            int lane = rig.Board.CrossIndex(probe.CurrentCoarse);
+            // Distance travelled from the inlet, measured along the flow.
+            // Negative means it entered BEHIND the inlet, which would put a
+            // pathogen outside the segment the board represents.
+            if ((lane - rig.Board.LumenEntryCrossIndex) * rig.Board.FlowCrossStep < 0) everUpstream = true;
+            if (firstLane == int.MinValue) firstLane = lane;
+            else if (lane != firstLane) sawMoreThanOneLane = true;
+            if (rig.Board.BandOf(probe.CurrentCoarse) != BoardBand.Lumen) everUpstream = true;
+        }
+        Check("no spawn is ever upstream of the inlet, or outside the lumen", !everUpstream);
+        Check("...and with spreading on, entry genuinely uses more than one lane",
+            sawMoreThanOneLane);
+        InvasionTuning.LumenEntrySpreadFraction = 0f;
 
         int startAxis = rig.Board.AxisIndex(agent.CurrentCoarse);
         int startCross = rig.Board.CrossIndex(agent.CurrentCoarse);

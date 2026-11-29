@@ -20,6 +20,12 @@ namespace ImmunologyTD.UI
         public const string HudWaveBlock = "hud-wave";
         public const string HudGameOver = "hud-gameover";
 
+        // Sprint 41: the end-of-run screen. `HudGameOver` moved from the
+        // HUD strip's small red label onto this card's title -- the name is
+        // kept so anything probing for it still finds the ending.
+        public const string GameOverCard = "gameover-card";
+        public const string GameOverPlayAgain = "gameover-play-again";
+
         public const string RoundBanner = "round-banner";
         public const string RoundBannerVehicle = "round-banner-vehicle";
         public const string RoundBannerName = "round-banner-name";

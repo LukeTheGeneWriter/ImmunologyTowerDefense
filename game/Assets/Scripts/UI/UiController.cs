@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using ImmunologyTD.Grid;
 using ImmunologyTD.Economy;
@@ -72,6 +73,7 @@ namespace ImmunologyTD.UI
         private UpgradePanelView upgrade;
         private TowerPickerView picker;
         private DebugReadoutView debug;
+        private GameOverView gameOverView;
         private KnowledgeView knowledgeView;
         private BandTabsView bandTabs;
         private readonly System.Collections.Generic.List<WorldLabelView> worldLabels =
@@ -192,6 +194,11 @@ namespace ImmunologyTD.UI
             upgrade = new UpgradePanelView(floatLayer, ClearSelection);
             picker = new TowerPickerView(floatLayer, ClearSelection);
 
+            // Sprint 41: built LAST on the float layer so the ending
+            // draws over the picker, the upgrade panel and the banner.
+            // Nothing should be clickable in front of "play again".
+            gameOverView = new GameOverView(floatLayer, Replay);
+
             debug = new DebugReadoutView(bottomRight);
             debug.Bind(board, macrophageSpeed, neutrophilSpeed, marrow, gutWall, tally,
                        spawner, knowledge, adaptive);
@@ -295,6 +302,33 @@ namespace ImmunologyTD.UI
             rounds.StartRound();
         }
 
+        /// <summary>
+        /// Sprint 41 -- "play again". Reloads the active scene, which re-runs
+        /// `GameBootstrap.Awake` and rebuilds every system from scratch.
+        ///
+        /// **Why a scene reload rather than resetting in place.** A run owns
+        /// state in roughly fifteen places: the wallet, the shop ledger, the
+        /// knowledge ledger, the tissue grid, the gut wall, the marrow's
+        /// fielded units, the spawner's live pathogens, the cytokine field,
+        /// and fourteen classes of mutable tuning statics. Hand-resetting
+        /// them is a list that silently rots every time a sprint adds state
+        /// -- precisely the bug shape this project keeps finding, a value
+        /// nobody remembered to wire. A reload cannot forget a field.
+        ///
+        /// What it CANNOT reset by itself is a static, because statics
+        /// outlive a scene. That is why `GameBootstrap` now resets all
+        /// fourteen tuning classes and `RoundClock` on the way in, rather
+        /// than the five it reset when a process only ever played one run.
+        /// Without that, a second run would start holding the first run's
+        /// purchased endosome trap.
+        /// </summary>
+        private void Replay()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
+            else SceneManager.LoadScene(scene.name);
+        }
+
         private void ClearSelection() => marrow?.ClearSelection();
 
         private void Update()
@@ -373,6 +407,7 @@ namespace ImmunologyTD.UI
             if (!built) return;
             hud.Refresh(wallet, rounds, spawner);
             banner.Refresh(rounds);
+            gameOverView.Refresh(rounds, tally, knowledge);
             shopView.Refresh();
             knowledgeView.Refresh(root.panel, rounds != null ? (int)rounds.Phase : -1);
             bandTabs.Refresh(root.panel);

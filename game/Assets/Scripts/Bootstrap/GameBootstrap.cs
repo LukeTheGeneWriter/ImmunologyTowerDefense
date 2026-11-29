@@ -344,10 +344,37 @@ namespace ImmunologyTD.Bootstrap
             gammaDeltaTProfile.Shape = ImmunologyTD.Rendering.SpriteShapes.GammaDeltaT;
             plasmaCellProfile.Shape = ImmunologyTD.Rendering.SpriteShapes.PlasmaCell;
             tissueGrid = new TissueGrid(board);
-            // Sprint 19: the Peyer's patch + crypts. Created before the lumen
-            // renderer binds (it leaves the patch lanes bare of villi).
+
+            // Sprint 41: **every** tuning static resets here, not just some.
+            //
+            // This block used to reset five of the fourteen classes that
+            // define `ResetToDefaults`, which was harmless only because a
+            // run began exactly once per process. Sprint 41 added "play
+            // again", and a replay that re-runs this method would otherwise
+            // inherit the previous run's mutated statics -- most visibly
+            // `HostDefence`, so a new game would start with the endosome
+            // trap already bought and paid for by the last one. The
+            // behaviour-carrying ones are the dangerous ones; the rest are
+            // here so the next person does not have to work out which is
+            // which. Sprint41Verification pins that this list stays
+            // complete.
+            // The simulation clock is a static too, and on a scene reload it
+            // would otherwise open at whatever second the last run ended on
+            // -- every infection ramp and burnout timer compares against it.
+            // Its own doc comment has said "a future run-restart will want
+            // it" since Sprint 9.
+            ImmunologyTD.Rounds.RoundClock.Reset();
             GutWallTuning.ResetToDefaults();
             ImmunologyTD.Pathogens.Peristalsis.ResetToDefaults();
+            ImmunologyTD.Grid.HostDefence.ResetToDefaults();
+            ImmunologyTD.Grid.TissueTuning.ResetToDefaults();
+            ImmunologyTD.Pathogens.InvasionTuning.ResetToDefaults();
+            ImmunologyTD.Pathogens.BarrierTuning.ResetToDefaults();
+            ImmunologyTD.Pathogens.IgaTuning.ResetToDefaults();
+            ImmunologyTD.Pathogens.SpeciesRoster.ResetToDefaults();
+            ImmunologyTD.Units.UnitTuning.ResetToDefaults();
+            ImmunologyTD.Adaptive.AntibodyTuning.ResetToDefaults();
+            ImmunologyTD.Adaptive.KnowledgeLicence.ResetToDefaults();
             GutWallFeatures.Current = new GutWallFeatures(board);
             cytokineField = new CytokineField(board);
             tally = new InvasionTally();
@@ -362,7 +389,19 @@ namespace ImmunologyTD.Bootstrap
             // Sprint 7: the ATP economy + round loop (GAME_DESIGN.md §5b/§5d/§6c).
             EconomyTuning.ResetToDefaults();
             wallet = new AtpWallet(EconomyTuning.StartingAtp);
-            EconomyHooks.PayForKill = () => wallet.Grant(EconomyTuning.AtpPerKill);
+            // Sprint 41: the end-of-run screen's counters. Fresh per run, so
+            // "play again" reports the new run and not the sum of both.
+            ImmunologyTD.Rounds.RunStats.Current = new ImmunologyTD.Rounds.RunStats();
+            EconomyHooks.PayForKill = () =>
+            {
+                wallet.Grant(EconomyTuning.AtpPerKill);
+                // Counted HERE rather than in `SearchUnit.RegisterKill` so
+                // "kills" on the summary means exactly what ATP income
+                // means: brood bursts, burn-outs and drain-deaths pay
+                // nothing and are correctly not counted.
+                if (ImmunologyTD.Rounds.RunStats.Current != null)
+                    ImmunologyTD.Rounds.RunStats.Current.Kills++;
+            };
 
             // Sprint 8: the dendritic-cell shuttle + antigen barcode
             // (GAME_DESIGN.md §5a/§5c). Knowledge % persists for the run.
@@ -373,6 +412,17 @@ namespace ImmunologyTD.Bootstrap
             // global and null-safe, so harnesses that never set it keep
             // licensing everything exactly as before.
             ImmunologyTD.Adaptive.KnowledgeLicence.Ledger = knowledge;
+
+            // Sprint 41: the baseline antigen drain. Debris reaches the
+            // draining node through the lymphatics without a dendritic cell
+            // carrying it, so a kill has a small chance of teaching a little.
+            // Slow on purpose -- see KnowledgeHooks for why, and for why an
+            // un-upgraded run must still be able to lose.
+            ImmunologyTD.Adaptive.KnowledgeHooks.DrainAntigen = species =>
+            {
+                if (Random.value >= AdaptiveTuning.KnowledgeDrainChancePerKill) return;
+                knowledge.Add(species, AdaptiveTuning.KnowledgePerDrainedKill);
+            };
             // Secretory IgA is the only capability that acts in the lumen, so
             // the wall needs to see knowledge directly (KnowledgeLadder's 70%
             // rung).

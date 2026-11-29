@@ -80,6 +80,42 @@ namespace ImmunologyTD.Adaptive
         /// </summary>
         public static float KnowledgePerMatch = 8f;
 
+        /// <summary>
+        /// Sprint 41: chance that a single kill drains any antigen to the
+        /// node at all. See <see cref="KnowledgeHooks"/> for why this route
+        /// exists and why it is slow on purpose.
+        /// </summary>
+        public static float KnowledgeDrainChancePerKill = 0.15f;
+
+        /// <summary>
+        /// Sprint 41: knowledge added when a drain does happen. At a 0.15
+        /// chance the expected yield is 0.0225% per kill, against a DC
+        /// match's 8% (<see cref="KnowledgePerMatch"/>) -- so one match is
+        /// worth about 360 drained kills.
+        ///
+        /// **These numbers were wrong on the first attempt and the harness
+        /// caught it**, which is worth recording. At 0.20 x 0.4% the drain
+        /// yielded 31.6% knowledge over 400 kills -- past the cytotoxic-T
+        /// rung at 10% AND the B-cell rung at 20%. That would have let
+        /// passive drainage carry an un-upgraded run up the whole ladder,
+        /// which is exactly what the Director ruled out: "losing due to a
+        /// lack of adaptive learning is exactly what should happen."
+        ///
+        /// **The arithmetic that matters.** A ~200-kill run (roughly where
+        /// his round-20 loss sat) now earns about 4.5% -- real, visible on
+        /// the HUD, and deliberately NOT enough to unlock a cytotoxic T
+        /// cell. Reaching that rung on drainage alone takes ~445 kills. So
+        /// the trickle is a slow backstop that rewards a long innate
+        /// defence; it is not a second route up the ladder. The lymph node
+        /// stays the point.
+        ///
+        /// This is why the fix for his actual complaint is the END-OF-RUN
+        /// SCREEN, not this number: he could not see why his cells were
+        /// dark. `RunDiagnosis` now tells him. Raise this instead and the
+        /// adaptive game stops mattering.
+        /// </summary>
+        public static float KnowledgePerDrainedKill = 0.15f;
+
         /// <summary>Knowledge is a 0..this percentage.</summary>
         public static float KnowledgeMax = 100f;
 
@@ -267,6 +303,8 @@ namespace ImmunologyTD.Adaptive
             MatchMaxHammingDistance = 2;
             SpeciesRoster.ResetToDefaults();
             KnowledgePerMatch = 8f;
+            KnowledgeDrainChancePerKill = 0.15f;
+            KnowledgePerDrainedKill = 0.15f;
             MemoryRecallBonus = 0.55f;
             KnowledgeMax = 100f;
             DcPresentationsPerCargo = 4;

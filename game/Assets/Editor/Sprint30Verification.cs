@@ -31,7 +31,7 @@ public static class Sprint30Verification
 
         Debug.Log("[Sprint30Verification] === Viruses reach the base ===");
 
-        RunDisseminatesOnlyAtTheBasalRow();
+        RunDisseminationIsPositional();
         RunDisseminationTakesTime();
         RunSpreadIsBudgeted();
         RunBacteriaUnaffected();
@@ -110,7 +110,7 @@ public static class Sprint30Verification
     }
 
     // =================================================================
-    private static void RunDisseminatesOnlyAtTheBasalRow()
+    private static void RunDisseminationIsPositional()
     {
         Debug.Log("[Sprint30Verification] --- Dissemination is positional ---");
 

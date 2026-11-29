@@ -30,7 +30,7 @@ namespace ImmunologyTD.UI
         private readonly VisualElement heart;
         private readonly Button startButton;
         private readonly VisualElement waveBlock, waveFill;
-        private readonly Label waveLabel, inPlayLabel, gameOver;
+        private readonly Label waveLabel, inPlayLabel;
         private readonly System.Action onStartRound;
 
         private RoundPhase builtForPhase = (RoundPhase)(-1);
@@ -92,9 +92,10 @@ namespace ImmunologyTD.UI
             waveBlock.Add(track);
             right.Add(waveBlock);
 
-            gameOver = UiTheme.Text("GAME OVER", 30, UiTheme.Bad, Weight.Black);
-            gameOver.name = UiNames.HudGameOver;
-            right.Add(gameOver);
+            // Sprint 41: the ending moved to `GameOverView`, a real card in
+            // the middle of the screen with the run's stats and a "play
+            // again" button. A 30 px red label in the corner of the HUD
+            // strip was the whole end-of-run screen for 36 sprints.
 
             caption = UiTheme.Text("", 11, UiTheme.InkDim, Weight.Bold);
             caption.name = UiNames.HudCaption;
@@ -181,17 +182,6 @@ namespace ImmunologyTD.UI
         {
             UiTheme.Show(startButton, rounds.Phase == RoundPhase.Building);
             UiTheme.Show(waveBlock, rounds.Phase == RoundPhase.Active);
-            bool over = rounds.Phase == RoundPhase.Defeat;
-            bool won = rounds.Phase == RoundPhase.Victory;
-            UiTheme.Show(gameOver, over || won);
-            if (over || won)
-            {
-                // Sprint 39: one label, two endings. Reusing the slot keeps
-                // this to a few lines; a proper end-of-curriculum screen is
-                // the Director's call (BACKLOG).
-                gameOver.text = won ? "CURRICULUM COMPLETE" : "GAME OVER";
-                gameOver.style.color = won ? UiTheme.Gold : UiTheme.Bad;
-            }
             lastEmitted = lastTarget = lastLive = -1;
 
             switch (rounds.Phase)

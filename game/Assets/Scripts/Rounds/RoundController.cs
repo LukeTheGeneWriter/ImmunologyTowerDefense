@@ -139,6 +139,11 @@ namespace ImmunologyTD.Rounds
         {
             if (Phase != RoundPhase.Active) return;
 
+            // Sprint 41: only Active time counts, so the end-of-run figure is
+            // time the player actually played rather than time spent in a
+            // frozen buy phase deciding what to buy.
+            if (RunStats.Current != null) RunStats.Current.ActiveSeconds += deltaTime;
+
             ChargeBreaches();
             if (Phase == RoundPhase.Defeat) return;
 
@@ -156,8 +161,13 @@ namespace ImmunologyTD.Rounds
             int reached = tally.ReachedBase;
             if (reached <= breachesCharged) return;
 
-            Lives -= reached - breachesCharged;
+            int lost = reached - breachesCharged;
+            Lives -= lost;
             breachesCharged = reached;
+            // Sprint 41: accumulated for the end-of-run screen. Derived from
+            // here rather than from `MaxLives - Lives`, because convalescence
+            // regenerates lives and that subtraction would under-report.
+            if (RunStats.Current != null) RunStats.Current.LivesLost += lost;
 
             if (Lives <= 0)
             {
