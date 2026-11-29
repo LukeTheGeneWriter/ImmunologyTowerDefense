@@ -1819,7 +1819,12 @@ Therefore, as built:
 
 **Deferred, not dropped:** a *player-aimed* purge is the type-2
 "weep-and-sweep" response (IL-4/5/13: mucus plus smooth-muscle
-contractility, [DOI](https://doi.org/10.1111/imr.70036)), which is
+contractility — Finkelman et al. 2004, *Immunol Rev* 201:139–55,
+[DOI](https://doi.org/10.1111/j.0105-2896.2004.00192.x), PMID 15361238;
+the contractility half specifically is Akiho et al. 2002, *Am J Physiol
+Gastrointest Liver Physiol* 282:G226–32,
+[DOI](https://doi.org/10.1152/ajpgi.2002.282.2.G226), PMID 11804843),
+which is
 **adaptive**. It belongs on the knowledge ladder as an earned upgrade, not
 as the innate baseline. Queued in `BACKLOG.md`, out of Sprint 22 scope.
 

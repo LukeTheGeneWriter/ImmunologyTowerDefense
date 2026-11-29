@@ -19,7 +19,7 @@ a primary measurement is marked **UNVERIFIED**.
 
 | Cell type | Speed (µm/min) | Tissue / compartment | Species | Method | Citation |
 |---|---|---|---|---|---|
-| Naive CD4 T | ~11 mean; peaks >25; cycles low/high every ~2 min | Inguinal LN, diffuse cortex | Mouse | Intravital 2-photon | Miller 2003 PNAS, [10.1073/pnas.0636560100](https://doi.org/10.1073/pnas.0636560100) (via Consensus) |
+| Naive CD4 T | ~11 mean; peaks >25; cycles low/high every ~2 min | Inguinal LN, diffuse cortex | Mouse | Intravital 2-photon | Miller 2003 PNAS, [10.1073/pnas.2628040100](https://doi.org/10.1073/pnas.2628040100) (PMID 12601158, verified) |
 | Naive T | 18 mean (3D-corrected) | LN (uninfected) | Mouse | 2-photon + modelling | Textor 2011 PNAS (Consensus) |
 | Naive T | **6.2 median** cell-based; 3.7 displacement; meandering ratio 0.70 | LN | Mouse | 2-photon, 90 s timestep | Torres 2023 eLife, [10.7554/eLife.84916](https://doi.org/10.7554/eLife.84916) |
 | T cell (high-velocity subset) | >10, requires LFA-1/ICAM-1 | LN paracortex | Mouse | 2-photon LN slices | Katakai 2013 J Immunol (Consensus) |
@@ -94,7 +94,7 @@ effectively sessile).
 
 - Naive T cells in LN follow "a default trafficking program analogous to a random walk";
   cells approach and depart DCs at equal velocities, i.e. they are **not** drawn in by
-  chemotaxis (Miller 2003 PNAS, [10.1073/pnas.0636560100](https://doi.org/10.1073/pnas.0636560100)).
+  chemotaxis (Miller 2003 PNAS, [10.1073/pnas.2628040100](https://doi.org/10.1073/pnas.2628040100)).
 - The strongest statistical test: at 18 µm/min mean 3D speed, **uniform directed migration
   of more than 1.7 µm/min is ruled out at 95% confidence** — but a bias of only
   **0.5 µm/min (<3% of cell speed) would double LN transit speed** (Textor 2011 PNAS).

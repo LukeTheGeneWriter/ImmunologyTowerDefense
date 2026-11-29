@@ -674,10 +674,13 @@ glycoproteins purified from small intestine or colon — and the synergy was
 mucin-specific (non-mucin glycoproteins did nothing) and TGF-β-independent.
 Dignass et al. 1994, *J Clin Invest* 94:376–83 —
 [DOI](https://doi.org/10.1172/JCI117332). Reviewed with the TFF1/2/3
-division of labour in Aihara, Engevik & Montrose 2016, *Annu Rev Physiol*
-78:309–32 — [DOI](https://doi.org/10.1146/annurev-physiol-021115-105256)
-*(DOI reconstructed from the Consensus record — **verify before
-quoting**)*: "in response to acute GI mucosal injury, TFF peptides
+division of labour in Aihara, Engevik & Montrose 2017, *Annu Rev Physiol*
+79:357–80 — [DOI](https://doi.org/10.1146/annurev-physiol-021115-105447)
+*(corrected 2026-11-29: the reconstructed DOI `…-105256` was dead, and the
+year/volume/pages were wrong too. Verified as PMID 27992733, Aihara E,
+Engevik KA, Montrose MH, "Trefoil Factor Peptides and Gastrointestinal
+Function", Annu Rev Physiol 2017;79:357–380)*: "in response to acute GI
+mucosal injury, TFF peptides
 accelerate cell migration to **seal the damaged area from luminal
 contents**."
 
@@ -784,8 +787,10 @@ but the evidence does not support tightening as a free upgrade.
   and — this is the awkward part — "surprisingly, **neither is required for
   intestinal barrier function or overall health in the absence of
   exogenous stressors**." Kuo et al. 2022, *Ann N Y Acad Sci* 1514:21–33 —
-  [DOI](https://doi.org/10.1111/nyas.14798) *(DOI reconstructed from the
-  Consensus record — **verify before quoting**)*.
+  [DOI](https://doi.org/10.1111/nyas.14798) *(DOI verified against PubMed
+  2026-11-29: PMID 35580994, Kuo WT et al., "Tight junction proteins
+  occludin and ZO-1 as regulators of epithelial proliferation and
+  survival" — safe to quote)*.
 - And the strong small-intestinal genetics run the *other* way: the
   "Na⁺-leaky" claudin-15 is **indispensable** — `Cldn15⁻/⁻` adults had
   abnormally low luminal Na⁺ measured directly in vivo and **impaired

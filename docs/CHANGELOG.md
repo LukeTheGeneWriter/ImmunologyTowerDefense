@@ -1567,3 +1567,46 @@ a mitogen for intestinal stem cells, so buying the trap should slow the
 crypt repaving. That lands on rotavirus's own signature mechanic. It is a
 balance change to a tuned curriculum, so it is the Director's call
 (BACKLOG row 21).
+
+## Sprint 40 addendum -- 2026-11-29 (citation correctness pass)
+Sprint 40 found five identifiers typed from memory that pointed at the
+wrong papers. That raised an obvious question -- how many more are there
+-- so every DOI and PMID in the repo got resolved against PubMed and
+Crossref. There were 770 of them.
+
+- **28 were wrong.** 23 in `docs/research/research_tertiary_lymphoid.md`
+  alone, 1 each in `research_motility.md`, `upgrades_shop.md`,
+  `INVASION_REWORK_SPEC.md`, and 2 unrecoverable.
+- **The failure mode is nearly invisible to a reader**: right journal,
+  right year, *wrong paper*. `10.1016/j.ajpath.2016.07.015` vs
+  `...07.026` differ by one digit; the first is about kidney macrophages,
+  the second is the Crohn's lymphatic paper actually being cited. Someone
+  spot-checking "Randolph et al. 2016, Am J Pathol" sees a plausible
+  citation and moves on. Only resolving the identifier catches it.
+- **The prose was not fabricated.** Every claimed paper exists, says what
+  the docs say it says, and was recoverable by searching the claimed
+  author and topic. The research stands; the links did not.
+- **All 21 identifiers that ship in `game/` code are correct**, including
+  every Sprint 38 and Sprint 40 citation. Nothing the player can reach
+  was affected, and no `.cs` file changed.
+- Two identifiers could not be rescued and are now marked **UNVERIFIED**
+  inline rather than quietly left: a rat mucosal-thickness measurement
+  whose journal is not indexed and whose DOI resolves nowhere, and an
+  SFB/Peyer's-patch claim sourced to a **meeting abstract** id
+  (`10.4049/jimmunol.210.Supp.158.03`) that was never a paper.
+- Three self-flagged "DOI reconstructed -- verify before quoting"
+  caveats were resolved: two were correct, one (`annurev-physiol`) was
+  wrong in DOI, year, volume *and* pages.
+
+**New tool: `tools/audit_citations.py`.** Runs the whole pass and exits 1
+on any SUSPECT or DEAD identifier. It tests *corroboration*, not
+extraction -- it resolves the real record, then asks whether the
+surrounding prose names that paper's authors or title words. Two earlier
+detector designs produced 315 and then 113 false positives (journal names
+read as surnames, "The 2014 result", citations past a truncated window,
+2-letter surnames like Gu and Lim filtered out); those bugs are written
+into the script's comments so the next pass does not repeat them.
+
+**Standing lesson:** a citation this project cannot resolve is not a
+citation. Recalled identifiers are wrong often enough -- 5 in one sprint,
+28 across the repo -- that resolving them is not optional diligence.
